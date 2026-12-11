@@ -500,7 +500,9 @@
       display: block;
       font-size: .55em;
       line-height: .9;
-      margin: .02em 0 .06em;
+      /* padding gives the gold fill room for the glyph's top flourish; the negative margin keeps the spacing */
+      padding: .35em 0 .1em;
+      margin: -.33em 0 -.04em;
     }
 
     #hero .tag {
