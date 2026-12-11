@@ -35,21 +35,20 @@ Single self-contained file: **`index.html`** (HTML + CSS + JS inline, no build s
 
 ## Entourage / sponsors data already filled in
 - **Groom's parents:** Arnold Baniqued, Olme Baniqued
-- **Bride's parents:** Rolan Gonzales, Analiza Dilag
+- **Bride's parents:** Rolando Gonzales (passed away November 2026), Analiza Dilag
 - **Best Man:** Arvin Kyle Baniqued · **Maid of Honor:** Melanie Alarcon
 - **Groomsmen:** Mark Kevin Baniqued, Adrian Karl Baniqued, Ronald John Baniqued, Ryan Ernesto Cañares, Angelo Planta, Ivan Ayala, Dan Leighven Perez
-- **Bridesmaids:** Nerissa Alarcon, Chriza Bauyon, Jessa Banog, Kim Chelze Marra, Kris Madel Alejandria, Mariel Dela Cruz
+- **Bridesmaids:** Nerissa Alarcon, Chriza Bauyon, Jessa Banog, Kim Chelze Marra, Kris Madel Alejandria, Mariel Dela Cruz, Cherry Baitan
 - **Flower Girls:** Queen Xyrelle Gacias, Ellara Jae Manuel
 - **Coin Bearer:** Zane Joey Ayala · **Ring Bearer:** Hayes Caleb Bajar
-- **Veil Sponsors:** Israel Agudo & Christine Joy Agudo · **Cord Sponsors:** *TBA* · **Candle Sponsors:** *TBA*
-- **Principal Sponsors (Ninong / Ninang):** Mr. Joseph & Mrs. Somelyn Romano, Mr. Christian & Mrs. Javerlyn Delos Reyes, Mr. Ruel Arangilan, Mrs. Marialie Degracia Mahinay, Engr. Renato & Mrs. Bernadeth Cañares, Mr. Rico & Mrs. Maria Easter Gonzales, Mr. Roger Baniqued, Mr Jay & Mrs. Rowena Ubalde, Mrs. Lalaine Manuel, Mr. Jing Gonzales
+- **Veil Sponsors:** Israel Agudo & Christine Joy Agudo · **Cord Sponsors:** Rey Martin & Michelle Daniel · **Candle Sponsors:** Mr. Arjohn Magallanes & Ms. Annie Torres
+- **Principal Sponsors (Ninong / Ninang):** Mr. Joseph & Mrs. Somelyn Romano, Mr. Christian & Mrs. Javerlyn Delos Reyes, Mr. Ruel Arangilan, Mrs. Marialie Degracia Mahinay, Engr. Renato & Mrs. Bernadeth Cañares, Mr. Rico & Mrs. Maria Easter Gonzales, Mr. Roger Baniqued, Mr Jay & Mrs. Rowena Ubalde, Mrs. Lalaine Manuel, Mrs. Michelle Santos, Mr. Jing Gonzales
 
 ## Still placeholder / open items
 - Hero background now uses a themed Unsplash placeholder (elegant garden archway) instead of a random `picsum.photos` image — see `#hero` background in `index.html`; swap for a real couple photo whenever ready
 - RSVP background photo is still a `picsum.photos` placeholder — swap with a real URL/path when available
 - Gallery carousel has 8 real photos loaded from `assets/gallery1.jpg` through `assets/gallery8.jpg` (in `#car-track` in `index.html`). Add/remove `<div class="car-slide">` blocks to change the photo count — the JS reads however many exist automatically
 - Our Story timeline: copy is final (real story) and photos are real, loaded from `assets/story1.jpg` through `assets/story4.jpg` (see `.tl-step .ph` CSS in `index.html`) — one image per step in order (We First Crossed Paths, Together, Our Adventures, The Proposal)
-- Candle Sponsors and Cord Sponsors names — not yet provided (Bible Bearer role removed)
 - Gift Guide (`#gifts`) GCash + Bank Transfer cards are commented out in `index.html` (values were placeholders: "Juan Dela Cruz", "09XX XXX XXXX", "Bank Name", "0000-0000-0000") — uncomment the `.gift-grid` block and fill in real details when ready
 - Ceremony/Reception cards (`#details`) now have a photo banner at the top of each card (`.detail-card-photo`) — expects `assets/ceremony.jpg` and `assets/reception.jpg`; until those files exist the banners just show as a blank cream-colored strip
 - Attire & Motif (`#attire`) outfit-inspiration strip (`.inspo-strip`, 4 photos) is commented out in `index.html` — uncomment and fill in `assets/attire1.jpg` through `assets/attire4.jpg` when ready
