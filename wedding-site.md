@@ -39,7 +39,7 @@ Single self-contained file: **`index.html`** (HTML + CSS + JS inline, no build s
 - **Best Man:** Arvin Kyle Baniqued · **Maid of Honor:** Melanie Alarcon
 - **Groomsmen:** Mark Kevin Baniqued, Adrian Karl Baniqued, Ronald John Baniqued, Ryan Ernesto Cañares, Angelo Planta, Ivan Ayala, Dan Leighven Perez
 - **Bridesmaids:** Nerissa Alarcon, Chriza Bauyon, Jessa Banog, Kim Chelze Marra, Kris Madel Alejandria, Mariel Dela Cruz, Cherry Baitan
-- **Flower Girls:** Queen Xyrelle Gacias, Ellara Jae Manuel
+- **Flower Girls:** Queen Xyrelle Gacias, Ellara Jae Manuel, Margaux Glaine Jones
 - **Coin Bearer:** Zane Joey Ayala · **Ring Bearer:** Hayes Caleb Bajar
 - **Veil Sponsors:** Israel Agudo & Christine Joy Agudo · **Cord Sponsors:** Rey Martin & Michelle Daniel · **Candle Sponsors:** Mr. Arjohn Magallanes & Ms. Annie Torres
 - **Principal Sponsors (Ninong / Ninang):** Mr. Joseph & Mrs. Somelyn Romano, Mr. Christian & Mrs. Javerlyn Delos Reyes, Mr. Ruel Arangilan, Mrs. Marialie Degracia Mahinay, Engr. Renato & Mrs. Bernadeth Cañares, Mr. Rico & Mrs. Maria Easter Gonzales, Mr. Roger Baniqued, Mr Jay & Mrs. Rowena Ubalde, Mrs. Lalaine Manuel, Mrs. Michelle Santos, Mr. Jing Gonzales
