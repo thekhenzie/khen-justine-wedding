@@ -815,7 +815,7 @@
 
     /* ---------------- ATTIRE ---------------- */
     .attire-card {
-      max-width: 820px;
+      max-width: 900px;
       margin: 60px auto 0;
       padding: 60px 50px 64px;
       text-align: center;
@@ -858,6 +858,90 @@
       letter-spacing: .22em;
       text-transform: uppercase;
       color: var(--ink-soft);
+    }
+
+    .looks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 44px;
+    }
+
+    .look img {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      height: 400px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      margin: 0 auto;
+    }
+
+    .look h3 {
+      margin: 18px 0 10px;
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .attire-card .look p {
+      font-size: 17px;
+      line-height: 1.5;
+      margin-bottom: 6px;
+    }
+
+    .look p b {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+    }
+
+    .swatches-sm {
+      flex-wrap: nowrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .swatches-sm .swatch span {
+      width: 50px;
+      height: 46px;
+      box-shadow: inset -3px -5px 8px rgba(0, 0, 0, .07);
+    }
+
+    .swatches-sm .swatch small {
+      margin-top: 9px;
+      font-size: 9.5px;
+      letter-spacing: .1em;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 600px) {
+      .swatches-sm .swatch small {
+        white-space: normal;
+      }
+    }
+    /* hand-painted blob swatches: each one a slightly different organic shape */
+    .swatches-sm .swatch span {
+      border-radius: 58% 42% 55% 45% / 47% 56% 44% 53%;
+    }
+
+    .swatches-sm .swatch:nth-child(2) span {
+      border-radius: 45% 55% 48% 52% / 58% 44% 56% 42%;
+    }
+
+    .swatches-sm .swatch:nth-child(3) span {
+      border-radius: 52% 48% 40% 60% / 45% 52% 48% 55%;
+    }
+
+    .swatches-sm .swatch:nth-child(4) span {
+      border-radius: 40% 60% 54% 46% / 52% 42% 58% 48%;
+    }
+
+    .swatches-sm .swatch:nth-child(5) span {
+      border-radius: 55% 45% 60% 40% / 42% 58% 46% 54%;
     }
     /* ---------------- GALLERY ---------------- */
     .carousel {
@@ -1516,9 +1600,9 @@
         columns: 1;
       }
 
-      .swatch span {
-        width: 64px;
-        height: 64px;
+      .looks {
+        grid-template-columns: 1fr;
+        gap: 48px;
       }
 
       .carousel {
@@ -1970,15 +2054,40 @@
         <svg class="flourish" aria-hidden="true"><use href="#flourish" /></svg>
       </div>
       <div class="card attire-card reveal">
-        <p>We would love for you to dress in <strong>formal / semi-formal</strong> attire, in the colors of our
-          celebration. Kindly avoid wearing the bride's colors.</p>
-        <ul class="swatches">
-          <li class="swatch"><span style="background:#5c7994;"></span><small>Dusty Blue</small></li>
-          <li class="swatch"><span style="background:#7a8b99;"></span><small>Blue Grey</small></li>
-          <li class="swatch"><span style="background:#b7bdc4;"></span><small>Silver Grey</small></li>
-          <li class="swatch"><span style="background:#d6cfc3;"></span><small>Cool Beige</small></li>
-          <li class="swatch"><span style="background:#8c7b6c;"></span><small>Taupe</small></li>
-        </ul>
+        <p>Please come in your <strong>formal</strong> attire. We would love to see you in the colors of our
+          motif. Kindly avoid wearing the bride's colors.</p>
+        <div class="looks">
+          <!-- Principal sponsors: ninang in beige Filipiniana / long gown, ninong in dirty-white barong -->
+          <figure class="look">
+            <img src="assets/attire-principal.jpg" alt="Ninang in a long beige gown beside a ninong in a dirty white barong and black slacks" />
+            <figcaption>
+              <h3>Principal Sponsors</h3>
+              <p><b>Ninongs</b> Barong Tagalog with black slacks</p>
+              <p><b>Ninangs</b> Filipiniana or long gown in a shade of beige</p>
+              <ul class="swatches swatches-sm">
+                <li class="swatch"><span style="background:#d1b69a;"></span><small>Beige</small></li>
+                <li class="swatch"><span style="background:#e6e0d3;"></span><small>Dirty White</small></li>
+              </ul>
+            </figcaption>
+          </figure>
+
+          <!-- Guests: ladies in a cocktail dress or gown, gentlemen in a long-sleeve polo -->
+          <figure class="look">
+            <img src="assets/attire-guest.jpg" alt="Lady guest in a dusty blue cocktail dress beside a gentleman guest in a blue grey long-sleeve polo and dark slacks" />
+            <figcaption>
+              <h3>Guests</h3>
+              <p><b>Gentlemen</b> Long-sleeve polo, with slacks or pants</p>
+              <p><b>Ladies</b> Cocktail dress or gown</p>
+              <ul class="swatches swatches-sm">
+                <li class="swatch"><span style="background:#5c7994;"></span><small>Dusty Blue</small></li>
+                <li class="swatch"><span style="background:#7a8b99;"></span><small>Blue Grey</small></li>
+                <li class="swatch"><span style="background:#b7bdc4;"></span><small>Silver Grey</small></li>
+                <li class="swatch"><span style="background:#d6cfc3;"></span><small>Cool Beige</small></li>
+                <li class="swatch"><span style="background:#8c7b6c;"></span><small>Taupe</small></li>
+              </ul>
+            </figcaption>
+          </figure>
+        </div>
       </div>
     </div>
   </section>
@@ -2136,8 +2245,9 @@
         </div>
         <div class="faq-item"><button class="faq-q">What is the dress code? <span class="pm">+</span></button>
           <div class="faq-a">
-            <p>Formal / semi-formal in our dusty blue, blue grey, silver grey, cool beige &amp; taupe motif. See the
-              Attire &amp; Motif section above.</p>
+            <p>Formal. Gentlemen in a long-sleeve polo with slacks or pants, ladies in a cocktail dress or gown, in our dusty blue,
+              blue grey, silver grey, cool beige &amp; taupe motif. Principal sponsors: barong for the
+              ninongs, Filipiniana or a long gown in beige for the ninangs. See the Attire &amp; Motif section above.</p>
           </div>
         </div>
         <div class="faq-item"><button class="faq-q">Can I take photos during the ceremony? <span
