@@ -944,6 +944,12 @@
       border-radius: 55% 45% 60% 40% / 42% 58% 46% 54%;
     }
     /* ---------------- GALLERY ---------------- */
+    /* side photos sit past the screen edge; clip them here because mobile
+       browsers still widen the page when only body hides the overflow */
+    #gallery {
+      overflow: hidden;
+    }
+
     .carousel {
       position: relative;
       height: 520px;
