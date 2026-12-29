@@ -7,98 +7,128 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Guest List Admin — Khen &amp; Tine</title>
   <style>
-    * {
-      box-sizing: border-box;
+    :root {
+      --ink: #1f2a3a;
+      --muted: #5d6878;
+      --line: #d9dfe7;
+      --wash: #f3f6f9;
+      --blue: #2f4f75;
+      --red: #a03434;
+      --green: #2c6b48;
     }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
 
     body {
-      font-family: Arial, Helvetica, sans-serif;
-      max-width: 720px;
-      margin: 40px auto;
-      padding: 0 20px;
-      color: #222;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--ink);
+      background: #fff;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 28px 20px 140px;
     }
 
-    h1 {
-      font-size: 22px;
-      margin-bottom: 24px;
-    }
+    h1 { font-size: 24px; margin: 0; }
+    h2 { font-size: 15px; margin: 32px 0 4px; }
+    fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 
-    .field {
-      margin-bottom: 14px;
-    }
+    label.field { display: block; margin-bottom: 14px; font-weight: 600; font-size: 14px; }
 
-    .field label {
-      display: block;
-      font-size: 13px;
-      font-weight: bold;
-      margin-bottom: 4px;
-    }
-
-    .field input {
-      width: 100%;
+    input[type=text], input[type=email], input[type=password], input[type=search], select {
+      font: inherit;
+      font-weight: 400;
+      color: inherit;
+      background: #fff;
+      border: 1px solid #aeb8c5;
+      border-radius: 6px;
       padding: 8px 10px;
-      border: 1px solid #ccc;
-      border-radius: 3px;
-      font-size: 14px;
+      min-height: 40px;
     }
+
+    label.field input, label.field select { display: block; width: 100%; margin-top: 4px; }
+    input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--blue); }
 
     button {
+      font: inherit;
+      font-weight: 600;
       cursor: pointer;
-      padding: 9px 18px;
-      border: 1px solid #333;
-      background: #333;
+      min-height: 40px;
+      padding: 7px 14px;
+      border: 1px solid var(--blue);
+      border-radius: 6px;
+      background: var(--blue);
       color: #fff;
-      border-radius: 3px;
-      font-size: 13px;
     }
 
-    button.secondary {
-      background: #fff;
-      color: #333;
-    }
+    button.plain { background: #fff; color: var(--blue); border-color: #aeb8c5; }
+    button.danger { background: #fff; color: var(--red); border-color: var(--red); }
+    button:disabled, select:disabled, input:disabled { opacity: .55; cursor: default; }
+    :focus-visible { outline: 3px solid #86a9d3; outline-offset: 1px; }
 
-    button.danger {
-      background: #a33;
-      border-color: #a33;
-    }
+    #login-panel { max-width: 340px; margin-top: 24px; }
 
-    #admin-error {
-      color: #a33;
-      font-size: 13px;
-      margin-top: 8px;
-    }
+    .top-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; color: var(--muted); }
+    .top-bar span { margin-right: auto; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 24px;
-      font-size: 13px;
-    }
+    #notice { min-height: 22px; margin: 14px 0 0; color: var(--muted); }
+    #notice.error, .form-error { color: var(--red); }
 
-    th,
-    td {
-      border-bottom: 1px solid #ddd;
-      text-align: left;
-      padding: 8px 6px;
-      vertical-align: top;
-    }
+    .totals { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--line); border-radius: 8px; margin: 10px 0 20px; }
+    .totals div { padding: 12px 14px; border-left: 1px solid var(--line); }
+    .totals div:first-child { border-left: 0; }
+    .totals b { display: block; font-size: 26px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .totals span { color: var(--muted); font-size: 13px; }
 
-    #admin-panel {
-      display: none;
-    }
+    .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tools input { flex: 1 1 200px; }
 
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
+    .row {
+      display: grid;
+      grid-template-columns: 28px 1fr 76px 128px 64px;
+      gap: 10px;
       align-items: center;
-      margin-bottom: 20px;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--line);
     }
 
-    hr {
-      margin: 28px 0;
-      border: none;
-      border-top: 1px solid #ddd;
+    .row.columns { color: var(--muted); font-size: 13px; }
+    .invitation { margin-top: 18px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .invitation .row:last-child { border-bottom: 0; }
+    .row.head { background: var(--wash); font-weight: 600; }
+    .row.picked { background: #e8f0f9; }
+    .row .who { overflow-wrap: anywhere; }
+    .row small { display: block; color: var(--muted); font-weight: 400; }
+    .row small.flag { color: #8a5200; }
+    .row select, .row button { padding: 4px 8px; min-height: 36px; }
+    .row select.YES { color: var(--green); font-weight: 600; }
+    .row select.NO { color: var(--red); font-weight: 600; }
+    .tick { display: flex; align-items: center; gap: 6px; min-height: 36px; }
+    .tick span { display: none; font-size: 13px; color: var(--muted); font-weight: 400; }
+
+    #pick-bar { position: fixed; inset: auto 0 0 0; background: var(--ink); color: #fff; padding: 12px 20px; }
+    #pick-bar .inner { max-width: 860px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    #pick-names { flex: 1 1 220px; max-height: 44px; overflow: auto; }
+
+    dialog { border: 0; border-radius: 10px; padding: 22px; width: min(420px, calc(100vw - 32px)); color: inherit; }
+    dialog::backdrop { background: rgba(20, 28, 40, .5); }
+    dialog h2 { margin: 0 0 14px; font-size: 18px; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+    .buttons .danger { margin-left: auto; }
+
+    @media (max-width: 640px) {
+      body { padding: 20px 12px 200px; }
+      .totals { grid-template-columns: repeat(3, 1fr); }
+      .totals div { border-left: 0; padding: 8px 12px; }
+      .row.columns { display: none; }
+      .row { grid-template-columns: 28px 1fr auto; }
+      .row .sent { grid-column: 2; }
+      .row .rsvp { grid-column: 2; }
+      .row .edit { grid-column: 3; grid-row: 1; }
+      .row.head .sent { grid-column: 3; }
+      .tick span { display: inline; }
     }
   </style>
 </head>
@@ -106,62 +136,105 @@
 <body>
   <h1>Guest List Admin</h1>
 
-  <div id="login-panel">
-    <div class="field">
-      <label for="login-email">Email</label>
-      <input type="email" id="login-email" />
-    </div>
-    <div class="field">
-      <label for="login-password">Password</label>
-      <input type="password" id="login-password" />
-    </div>
+  <form id="login-panel">
+    <label class="field">Email <input type="email" id="login-email" autocomplete="username" required /></label>
+    <label class="field">Password <input type="password" id="login-password" autocomplete="current-password" required /></label>
     <button id="login-btn">Log In</button>
-    <p id="admin-error"></p>
-  </div>
+    <p class="form-error" id="login-error" role="alert"></p>
+  </form>
 
-  <div id="admin-panel">
+  <fieldset id="admin-panel" hidden>
     <div class="top-bar">
       <span id="admin-user-email"></span>
-      <button class="secondary" id="logout-btn">Log Out</button>
+      <a href="seating.html">Seating plan</a>
+      <button type="button" class="plain" id="refresh-btn">Refresh</button>
+      <button type="button" class="plain" id="logout-btn">Log Out</button>
     </div>
 
-    <h2 id="form-heading">Add Invitation</h2>
-    <div class="field">
-      <label for="form-display-name">Display Name (as it'll be typed on the RSVP page)</label>
-      <input type="text" id="form-display-name" />
-    </div>
-    <div class="field">
-      <label for="form-seat-count">Seat Count</label>
-      <input type="number" id="form-seat-count" min="1" max="20" value="1" />
-    </div>
-    <div id="form-seat-names"></div>
-    <button id="form-save-btn">Save Invitation</button>
-    <button class="secondary" id="form-cancel-btn" style="display:none;">Cancel Edit</button>
-    <p id="form-error" style="color:#a33;font-size:13px;"></p>
-    <hr />
+    <p id="notice" role="status"></p>
 
-    <h2>Invitations</h2>
-    <table id="guest-table">
-      <thead>
-        <tr>
-          <th>Display Name</th>
-          <th>Seats</th>
-          <th>Responded?</th>
-          <th>Summary</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody id="guest-table-body"></tbody>
-    </table>
-  </div>
+    <div class="totals">
+      <div><b id="total-invited">–</b><span>Invited</span></div>
+      <div><b id="total-sent">–</b><span>Invite sent</span></div>
+      <div><b id="total-yes">–</b><span>Attending</span></div>
+      <div><b id="total-no">–</b><span>Declined</span></div>
+      <div><b id="total-waiting">–</b><span>Waiting</span></div>
+    </div>
+
+    <div class="tools">
+      <input type="search" id="search" placeholder="Search names" aria-label="Search names" />
+      <select id="filter" aria-label="Show">
+        <option value="all">Everyone</option>
+        <option value="unsent">Invite not sent</option>
+        <option value="WAITING">Waiting for RSVP</option>
+        <option value="YES">Attending</option>
+        <option value="NO">Declined</option>
+        <option value="single">Not grouped</option>
+      </select>
+      <button type="button" id="add-btn">Add Guest</button>
+    </div>
+
+    <div id="list"></div>
+
+    <div id="pick-bar" hidden>
+      <div class="inner">
+        <div id="pick-names"></div>
+        <button type="button" class="plain" id="pick-group">Group</button>
+        <button type="button" class="plain" id="pick-ungroup">Ungroup</button>
+        <button type="button" class="plain" id="pick-sent">Mark sent</button>
+        <button type="button" class="plain" id="pick-unsent">Mark not sent</button>
+        <button type="button" class="plain" id="pick-clear">Clear</button>
+      </div>
+    </div>
+  </fieldset>
+
+  <dialog id="guest-dialog">
+    <form id="guest-form">
+      <fieldset>
+        <h2 id="guest-heading">Add Guest</h2>
+        <label class="field">Name <input type="text" id="guest-name" maxlength="80" required /></label>
+        <label class="field">Age group <select id="guest-age"></select></label>
+        <label class="field">Category <select id="guest-category"></select></label>
+        <label class="field">Guest of <select id="guest-of"></select></label>
+        <p class="form-error" role="alert"></p>
+        <div class="buttons">
+          <button>Save</button>
+          <button type="button" class="plain close">Cancel</button>
+          <button type="button" class="danger" id="guest-remove">Remove Guest</button>
+        </div>
+      </fieldset>
+    </form>
+  </dialog>
+
+  <dialog id="group-dialog">
+    <form id="group-form">
+      <fieldset>
+        <h2>Group into one invitation</h2>
+        <p id="group-names"></p>
+        <label class="field">Invitation name, as printed
+          <input type="text" id="group-label" maxlength="80" required /></label>
+        <p class="form-error" role="alert"></p>
+        <div class="buttons">
+          <button>Save</button>
+          <button type="button" class="plain close">Cancel</button>
+        </div>
+      </fieldset>
+    </form>
+  </dialog>
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
   <script>
     /* =============================================================
-       CONFIG — Firebase (same project as index.html)
+       CONFIG — Guest list (the script inside the wedding Google Sheet)
+       Paste the web app address here, in index.html AND in seating.html.
+       Setup steps are in wedding-site.md.
+    ============================================================= */
+    var GUEST_LIST_URL = "https://script.google.com/macros/s/AKfycbz9oQvVCBpTq9HV80yNbOVUyzN0iY1T1Z6WCE-8S_a3uS2w-mUoO7PEHbB2YRjNDVw/exec";
+
+    /* =============================================================
+       CONFIG — Firebase (same project as index.html, used for login)
     ============================================================= */
     var FIREBASE_CONFIG = {
       apiKey: "AIzaSyBSwuwpeqabIRAYBvIk2awF5zRR9DH0Lug",
@@ -175,194 +248,350 @@
 
     firebase.initializeApp(FIREBASE_CONFIG);
     var auth = firebase.auth();
-    var db = firebase.firestore();
-    var guestsRef = db.collection('guests');
 
-    function normalizeGuestName(name) {
-      return name.trim().toLowerCase().replace(/\s+/g, ' ');
+    var AGE_GROUPS = [['', 'Not set'], ['Adult', 'Adult'], ['Kid', 'Kid']];
+    var CATEGORIES = ['Family', 'Relative', 'Friends', 'Work', 'Sponsor', 'Other'].map(twice);
+    var GUEST_OF = ['Khen', 'Tine', 'Both'].map(twice);
+    var RSVPS = [['WAITING', 'Waiting'], ['YES', 'Attending'], ['NO', 'Declined']];
+
+    var guests = [];
+    var picked = {};      // row number -> name
+    var editing = null;   // guest being edited, or null when adding
+    var panel = $('admin-panel');
+
+    function $(id) { return document.getElementById(id); }
+    function twice(v) { return [v, v]; }
+    function normalize(s) {
+      return s.normalize('NFD').replace(/[\u0300-\u036f.]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+    function ref(g) { return { row: g.row, name: g.name }; }
+
+    // Builds an element. Text is always set as text, never as HTML.
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
     }
 
-    function escapeHtml(str) {
-      var div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
-    }
-
-    var loginPanel = document.getElementById('login-panel');
-    var adminPanel = document.getElementById('admin-panel');
-    var adminError = document.getElementById('admin-error');
-
-    document.getElementById('login-btn').addEventListener('click', function () {
-      var email = document.getElementById('login-email').value.trim();
-      var password = document.getElementById('login-password').value;
-      adminError.textContent = '';
-      auth.signInWithEmailAndPassword(email, password).catch(function (err) {
-        adminError.textContent = err.message;
+    function fillSelect(select, choices, value) {
+      select.textContent = '';
+      var known = choices.some(function (c) { return c[0] === value; });
+      (known ? choices : choices.concat([[value, value || 'Not set']])).forEach(function (c) {
+        var option = el('option', '', c[1]);
+        option.value = c[0];
+        select.appendChild(option);
       });
+      select.value = value;
+    }
+
+    /* ---------- Login ---------- */
+    $('login-panel').addEventListener('submit', function (e) {
+      e.preventDefault();
+      $('login-error').textContent = '';
+      $('login-btn').disabled = true;
+      auth.signInWithEmailAndPassword($('login-email').value.trim(), $('login-password').value)
+        .catch(function (err) { $('login-error').textContent = err.message; })
+        .then(function () { $('login-btn').disabled = false; });
     });
 
-    document.getElementById('logout-btn').addEventListener('click', function () {
-      auth.signOut();
-    });
+    $('logout-btn').addEventListener('click', function () { auth.signOut(); });
 
     auth.onAuthStateChanged(function (user) {
-      if (user) {
-        loginPanel.style.display = 'none';
-        adminPanel.style.display = 'block';
-        document.getElementById('admin-user-email').textContent = user.email;
-        renderGuestTable();
-      } else {
-        loginPanel.style.display = '';
-        adminPanel.style.display = 'none';
-      }
+      $('login-panel').hidden = !!user;
+      panel.hidden = !user;
+      guests = [];
+      picked = {};
+      render();
+      if (!user) return;
+      $('login-password').value = '';
+      $('admin-user-email').textContent = user.email;
+      refresh();
     });
 
-    function renderGuestTable() {
-      var tbody = document.getElementById('guest-table-body');
-      tbody.innerHTML = '<tr><td colspan="5">Loading…</td></tr>';
-      guestsRef.get().then(function (snapshot) {
-        if (snapshot.empty) {
-          tbody.innerHTML = '<tr><td colspan="5">No invitations yet.</td></tr>';
-          return;
+    /* ---------- Talking to the sheet ---------- */
+    function callGuestList(action, payload) {
+      return auth.currentUser.getIdToken().then(function (token) {
+        // text/plain keeps this a "simple" request, which Apps Script needs.
+        return fetch(GUEST_LIST_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ action: action, token: token }, payload))
+        });
+      }).then(function (res) {
+        return res.json();
+      }).then(function (reply) {
+        if (reply.ok) return reply.data;
+        var err = new Error(reply.message);
+        err.code = reply.error;
+        throw err;
+      });
+    }
+
+    function notice(message, isError) {
+      $('notice').textContent = message;
+      $('notice').classList.toggle('error', !!isError);
+    }
+
+    function setBusy(busy) {
+      document.querySelectorAll('#admin-panel, dialog fieldset').forEach(function (f) { f.disabled = busy; });
+    }
+
+    // Runs one action, then shows the fresh list the sheet sends back.
+    // Resolves to the error, or to null when it worked.
+    function run(action, payload, busyText, doneText) {
+      if (GUEST_LIST_URL.indexOf('https://') !== 0 && GUEST_LIST_URL.indexOf('/') !== 0) {
+        notice('This page is not connected to the sheet yet. See wedding-site.md.', true);
+        return Promise.resolve(new Error('Not connected to the sheet yet.'));
+      }
+      setBusy(true);
+      notice(busyText);
+      return callGuestList(action, payload).then(function (data) {
+        guests = data.guests;
+        setBusy(false);
+        notice(doneText);
+        render();
+        return null;
+      }, function (err) {
+        console.error('Guest list request failed:', err);
+        if (!err.code || err.code === 'server') err.message = 'Could not reach the sheet. Please try again.';
+        setBusy(false);
+        notice(err.message, true);
+        render(); // puts ticks and dropdowns back to what the sheet says
+        if (err.code !== 'stale') return err;
+        return run('list', {}, 'Loading the latest list…', '').then(function () {
+          err.message = 'The sheet had changed, so nothing was saved. This is the latest list. Please try again.';
+          notice(err.message, true);
+          return err;
+        });
+      });
+    }
+
+    function refresh() { return run('list', {}, 'Loading the guest list…', ''); }
+    function save(action, payload) { return run(action, payload, 'Saving to the sheet…', 'Saved to the sheet.'); }
+
+    $('refresh-btn').addEventListener('click', refresh);
+
+    /* ---------- Showing the list ---------- */
+    function count(test) { return guests.filter(test).length; }
+
+    function render() {
+      $('total-invited').textContent = guests.length;
+      $('total-sent').textContent = count(function (g) { return g.sent; });
+      $('total-yes').textContent = count(function (g) { return g.rsvp === 'YES'; });
+      $('total-no').textContent = count(function (g) { return g.rsvp === 'NO'; });
+      $('total-waiting').textContent = count(function (g) { return g.rsvp === 'WAITING'; });
+
+      var names = {};
+      guests.forEach(function (g) { names[normalize(g.name)] = (names[normalize(g.name)] || 0) + 1; });
+
+      var words = normalize($('search').value);
+      var filter = $('filter').value;
+      function shown(g) {
+        if (words && normalize([g.name, g.invitation, g.rsvpName].join(' | ')).indexOf(words) === -1) return false;
+        if (filter === 'all') return true;
+        if (filter === 'unsent') return !g.sent;
+        if (filter === 'single') return !g.invitation;
+        return g.rsvp === filter;
+      }
+
+      var groups = {}, order = [], singles = [];
+      guests.forEach(function (g) {
+        if (!g.invitation) { singles.push(g); return; }
+        var key = normalize(g.invitation);
+        if (!groups[key]) { groups[key] = []; order.push(key); }
+        groups[key].push(g);
+      });
+
+      var list = $('list');
+      list.textContent = '';
+      var any = false;
+      order.forEach(function (key) {
+        var members = groups[key];
+        var visible = members.filter(shown);
+        if (!visible.length) return;
+        any = true;
+        var box = el('div', 'invitation');
+        box.appendChild(groupRow(members));
+        visible.forEach(function (g) { box.appendChild(guestRow(g, names)); });
+        list.appendChild(box);
+      });
+
+      var visibleSingles = singles.filter(shown);
+      if (visibleSingles.length) {
+        any = true;
+        list.appendChild(el('h2', '', 'On their own invitation'));
+        var single = el('div', 'invitation');
+        visibleSingles.forEach(function (g) { single.appendChild(guestRow(g, names)); });
+        list.appendChild(single);
+      }
+
+      if (any) {
+        var columns = el('div', 'row columns');
+        ['', 'Name', 'Sent', 'RSVP', ''].forEach(function (t) { columns.appendChild(el('span', '', t)); });
+        list.insertBefore(columns, list.firstChild);
+      } else if (guests.length) {
+        list.appendChild(el('p', '', 'No guests match.'));
+      }
+      renderPicked();
+    }
+
+    function tick(className, text, label, checked, onChange) {
+      var wrap = el('label', 'tick ' + className);
+      var box = el('input');
+      box.type = 'checkbox';
+      box.checked = checked;
+      box.setAttribute('aria-label', label);
+      box.addEventListener('change', function () { onChange(box.checked); });
+      wrap.appendChild(box);
+      if (text) wrap.appendChild(el('span', '', text));
+      return wrap;
+    }
+
+    function groupRow(members) {
+      var label = members[0].invitation;
+      var row = el('div', 'row head');
+      row.appendChild(tick('', '', 'Select everyone in ' + label,
+        members.every(function (g) { return picked[g.row]; }), function (on) {
+          members.forEach(function (g) { pick(g, on); });
+          render();
+        }));
+      var who = el('div', 'who', label);
+      who.appendChild(el('small', '', members.length + (members.length === 1 ? ' person' : ' people')));
+      row.appendChild(who);
+      var sentCount = members.filter(function (g) { return g.sent; }).length;
+      var sent = tick('sent', 'Sent', 'Invitation sent to ' + label, sentCount === members.length, function (on) {
+        save('setSent', { guests: members.map(ref), sent: on });
+      });
+      sent.querySelector('input').indeterminate = sentCount > 0 && sentCount < members.length;
+      row.appendChild(sent);
+      return row;
+    }
+
+    function guestRow(g, names) {
+      var row = el('div', 'row' + (picked[g.row] ? ' picked' : ''));
+      row.appendChild(tick('', '', 'Select ' + g.name, !!picked[g.row], function (on) { pick(g, on); render(); }));
+
+      var who = el('div', 'who', g.name);
+      who.appendChild(el('small', '', [g.ageGroup, g.category, g.guestOf].filter(Boolean).join(' · ')));
+      if (g.table) who.appendChild(el('small', '', 'Table: ' + g.table));
+      if (g.rsvpName) who.appendChild(el('small', 'flag', 'Name given in RSVP: ' + g.rsvpName));
+      if (names[normalize(g.name)] > 1) who.appendChild(el('small', 'flag', 'Same name as another guest'));
+      row.appendChild(who);
+
+      row.appendChild(tick('sent', 'Sent', 'Invitation sent to ' + g.name, g.sent, function (on) {
+        save('setSent', { guests: [ref(g)], sent: on });
+      }));
+
+      var rsvp = el('select', 'rsvp ' + g.rsvp);
+      rsvp.setAttribute('aria-label', 'RSVP for ' + g.name);
+      fillSelect(rsvp, RSVPS, g.rsvp);
+      rsvp.addEventListener('change', function () { save('setRsvp', { guest: ref(g), rsvp: rsvp.value }); });
+      row.appendChild(rsvp);
+
+      var edit = el('button', 'plain edit', 'Edit');
+      edit.type = 'button';
+      edit.setAttribute('aria-label', 'Edit ' + g.name);
+      edit.addEventListener('click', function () { openGuest(g); });
+      row.appendChild(edit);
+      return row;
+    }
+
+    $('search').addEventListener('input', render);
+    $('filter').addEventListener('change', render);
+
+    /* ---------- Selecting several guests ---------- */
+    function pick(g, on) {
+      if (on) picked[g.row] = g.name; else delete picked[g.row];
+    }
+    function pickedGuests() {
+      return guests.filter(function (g) { return picked[g.row] === g.name; });
+    }
+    function clearPicked() { picked = {}; render(); }
+
+    function renderPicked() {
+      var chosen = pickedGuests();
+      picked = {};
+      chosen.forEach(function (g) { pick(g, true); });
+      $('pick-bar').hidden = !chosen.length;
+      $('pick-names').textContent = chosen.length + ' selected: ' +
+        chosen.map(function (g) { return g.name; }).join(', ');
+      $('pick-ungroup').hidden = !chosen.some(function (g) { return g.invitation; });
+    }
+
+    function saveForPicked(action, extra) {
+      save(action, Object.assign({ guests: pickedGuests().map(ref) }, extra)).then(function (err) {
+        if (!err) clearPicked();
+      });
+    }
+    $('pick-sent').addEventListener('click', function () { saveForPicked('setSent', { sent: true }); });
+    $('pick-unsent').addEventListener('click', function () { saveForPicked('setSent', { sent: false }); });
+    $('pick-ungroup').addEventListener('click', function () { saveForPicked('ungroup'); });
+    $('pick-clear').addEventListener('click', clearPicked);
+
+    /* ---------- Dialogs ---------- */
+    document.querySelectorAll('dialog').forEach(function (d) {
+      d.querySelector('.close').addEventListener('click', function () { d.close(); });
+    });
+    function open(dialog) {
+      dialog.querySelector('.form-error').textContent = '';
+      dialog.showModal();
+    }
+    function finish(dialog, err) {
+      if (err) dialog.querySelector('.form-error').textContent = err.message;
+      // After "stale" the form may describe a guest who moved, so start again.
+      if (!err || err.code === 'stale') dialog.close();
+    }
+
+    $('pick-group').addEventListener('click', function () {
+      var chosen = pickedGuests();
+      $('group-names').textContent = chosen.map(function (g) { return g.name; }).join(', ');
+      $('group-label').value = (chosen.filter(function (g) { return g.invitation; })[0] || {}).invitation || '';
+      open($('group-dialog'));
+    });
+
+    $('group-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var request = { guests: pickedGuests().map(ref), label: $('group-label').value };
+      save('group', request).then(function (err) {
+        if (err && err.code === 'label_exists' && confirm(err.message + ' Add these people to it?')) {
+          return save('group', Object.assign({ join: true }, request));
         }
-        var rows = '';
-        var ids = [];
-        snapshot.forEach(function (doc) {
-          var d = doc.data();
-          var responded = d.responses ? 'Yes' : 'No';
-          var summary = '—';
-          if (d.responses) {
-            var acceptedCount = d.responses.filter(function (r) { return r.attending; }).length;
-            summary = acceptedCount + '/' + d.responses.length + ' accepted';
-          }
-          ids.push(doc.id);
-          rows += '<tr>' +
-            '<td>' + escapeHtml(d.displayName) + '</td>' +
-            '<td>' + d.seatCount + '</td>' +
-            '<td>' + responded + '</td>' +
-            '<td>' + escapeHtml(summary) + '</td>' +
-            '<td><button class="secondary edit-guest-btn">Edit</button> ' +
-            '<button class="danger delete-guest-btn">Delete</button></td>' +
-            '</tr>';
-        });
-        tbody.innerHTML = rows;
-        tbody.querySelectorAll('tr').forEach(function (tr, i) {
-          if (ids[i]) tr.dataset.id = ids[i];
-        });
-        tbody.querySelectorAll('.edit-guest-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var id = this.closest('tr').getAttribute('data-id');
-            guestsRef.doc(id).get().then(function (doc) {
-              loadInvitationIntoForm(doc.id, doc.data());
-            });
-          });
-        });
-        tbody.querySelectorAll('.delete-guest-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var row = this.closest('tr');
-            var id = row.getAttribute('data-id');
-            if (!confirm('Delete this invitation? This cannot be undone.')) return;
-            guestsRef.doc(id).delete().then(function () {
-              renderGuestTable();
-            }).catch(function (err) {
-              console.error('Failed to delete invitation:', err);
-              alert('Failed to delete: ' + err.message);
-            });
-          });
-        });
-      }).catch(function (err) {
-        console.error('Failed to load invitations:', err);
-        tbody.innerHTML = '<tr><td colspan="5">Failed to load invitations.</td></tr>';
+        return err;
+      }).then(function (err) {
+        finish($('group-dialog'), err);
+        if (!err) clearPicked();
       });
-    }
-
-    var editingId = null;
-
-    function renderSeatNameInputs(count, existingNames) {
-      var container = document.getElementById('form-seat-names');
-      var html = '';
-      for (var i = 0; i < count; i++) {
-        html += '<div class="field"><label>Seat ' + (i + 1) + ' Name</label>' +
-          '<input type="text" class="form-seat-name-input" /></div>';
-      }
-      container.innerHTML = html;
-      container.querySelectorAll('.form-seat-name-input').forEach(function (input, i) {
-        input.value = (existingNames && existingNames[i]) ? existingNames[i] : '';
-      });
-    }
-
-    var formSeatCountInput = document.getElementById('form-seat-count');
-    formSeatCountInput.addEventListener('input', function () {
-      var count = Math.max(1, Math.min(20, parseInt(formSeatCountInput.value, 10) || 1));
-      var existing = Array.prototype.map.call(
-        document.querySelectorAll('.form-seat-name-input'),
-        function (input) { return input.value; }
-      );
-      renderSeatNameInputs(count, existing);
     });
-    renderSeatNameInputs(1, []);
 
-    function loadInvitationIntoForm(id, data) {
-      editingId = id;
-      document.getElementById('form-heading').textContent = 'Edit Invitation';
-      document.getElementById('form-display-name').value = data.displayName;
-      formSeatCountInput.value = data.seatCount;
-      renderSeatNameInputs(data.seatCount, data.seatNames);
-      document.getElementById('form-cancel-btn').style.display = '';
-      window.scrollTo(0, 0);
+    function openGuest(g) {
+      editing = g;
+      $('guest-heading').textContent = g ? 'Edit Guest' : 'Add Guest';
+      $('guest-name').value = g ? g.name : '';
+      fillSelect($('guest-age'), AGE_GROUPS, g ? g.ageGroup : 'Adult');
+      fillSelect($('guest-category'), CATEGORIES, g ? g.category : 'Family');
+      fillSelect($('guest-of'), GUEST_OF, g ? g.guestOf : 'Both');
+      $('guest-remove').hidden = !g;
+      open($('guest-dialog'));
     }
+    $('add-btn').addEventListener('click', function () { openGuest(null); });
 
-    function resetForm() {
-      editingId = null;
-      document.getElementById('form-heading').textContent = 'Add Invitation';
-      document.getElementById('form-display-name').value = '';
-      formSeatCountInput.value = 1;
-      renderSeatNameInputs(1, []);
-      document.getElementById('form-cancel-btn').style.display = 'none';
-      document.getElementById('form-error').textContent = '';
-    }
+    $('guest-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var details = {
+        name: $('guest-name').value,
+        ageGroup: $('guest-age').value,
+        category: $('guest-category').value,
+        guestOf: $('guest-of').value
+      };
+      if (editing) details.guest = ref(editing);
+      save(editing ? 'update' : 'add', details).then(function (err) { finish($('guest-dialog'), err); });
+    });
 
-    document.getElementById('form-cancel-btn').addEventListener('click', resetForm);
-
-    function saveInvitation() {
-      var formError = document.getElementById('form-error');
-      formError.textContent = '';
-      var displayName = document.getElementById('form-display-name').value.trim();
-      var seatNames = Array.prototype.map.call(
-        document.querySelectorAll('.form-seat-name-input'),
-        function (input) { return input.value.trim(); }
-      );
-      var seatCount = seatNames.length;
-
-      if (!displayName) {
-        formError.textContent = 'Display name is required.';
-        return;
-      }
-      if (seatNames.some(function (n) { return !n; })) {
-        formError.textContent = 'Every seat needs a name.';
-        return;
-      }
-
-      var id = editingId || normalizeGuestName(displayName);
-      var saveBtn = document.getElementById('form-save-btn');
-      saveBtn.disabled = true;
-
-      guestsRef.doc(id).set({
-        displayName: displayName,
-        seatCount: seatCount,
-        seatNames: seatNames
-      }, { merge: true }).then(function () {
-        saveBtn.disabled = false;
-        resetForm();
-        renderGuestTable();
-      }).catch(function (err) {
-        saveBtn.disabled = false;
-        console.error('Failed to save invitation:', err);
-        formError.textContent = 'Failed to save: ' + err.message;
-      });
-    }
-
-    document.getElementById('form-save-btn').addEventListener('click', saveInvitation);
+    $('guest-remove').addEventListener('click', function () {
+      if (!confirm('Remove ' + editing.name + ' from the guest list? This also clears their RSVP in the sheet.')) return;
+      save('remove', { guest: ref(editing) }).then(function (err) { finish($('guest-dialog'), err); });
+    });
   </script>
 </body>
 

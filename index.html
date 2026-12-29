@@ -1304,6 +1304,21 @@
       color: #9aa2a9;
     }
 
+    .seat-row.locked .seat-name-input {
+      color: #6d747a;
+      -webkit-text-fill-color: #6d747a;
+      opacity: 1;
+    }
+
+    .seat-row.locked .seat-toggle {
+      cursor: not-allowed;
+      opacity: .45;
+    }
+
+    .seat-row.locked .seat-toggle-label {
+      color: #6d747a;
+    }
+
     .rsvp-back-link {
       display: block;
       margin: 14px auto 0;
@@ -1696,7 +1711,7 @@
       <!-- wax seal -->
       <symbol id="seal" viewBox="0 0 100 100">
         <path
-          d="M50 4c7 0 9 5 15 7s11 0 15 5s1 10 4 15s9 8 9 15s-6 10-7 16s3 11-1 16s-10 3-15 6s-6 10-13 11s-11-4-17-5s-12 3-16-2s0-11-3-16s-10-8-10-15s7-10 9-16s-1-11 4-15s11 0 16-4s7-8 15-8z"
+          d="M48.4 4C52.9 4.2 58.9 8.9 64.2 11C69.5 13.1 76.8 13.6 80.1 16.6C83.5 19.5 81.8 24.3 84.3 28.5C86.9 32.8 94.2 37 95.3 42C96.4 47 91.9 53.8 91.1 58.7C90.2 63.6 92.6 67.6 90.2 71.4C87.7 75.1 80.7 77.6 76.4 81.4C72.1 85.2 68.5 92.5 64.4 94.2C60.2 95.9 56.4 91.8 51.5 91.5C46.5 91.2 39.5 94 34.6 92.3C29.7 90.6 25.8 84.2 21.9 81.2C18 78.2 13 78.4 11 74.4C9 70.4 11 62.7 10.1 57C9.2 51.4 5 45 5.5 40.5C6 36.1 10.9 34.8 13.4 30.5C15.8 26.2 16.5 18.2 20.4 14.8C24.4 11.4 32.4 11.8 37 10.1C41.7 8.3 43.9 3.9 48.4 4z"
           fill="#3e566e" />
         <circle cx="50" cy="50" r="31" fill="none" stroke="#2f4359" stroke-width="2" />
         <circle cx="50" cy="50" r="27" fill="none" stroke="url(#gold)" stroke-width="1" />
@@ -2184,7 +2199,7 @@
           <p class="rsvp-hero-sub">guest(s) included in the invitation</p>
         </div>
         <p class="rsvp-confirm-title">Confirm Attendance</p>
-        <p class="rsvp-confirm-sub">Toggle each name below to mark who will be attending.</p>
+        <p class="rsvp-confirm-sub" id="rsvp-confirm-sub">Toggle each name below to mark who will be attending.</p>
         <div id="rsvp-seat-list"></div>
         <p class="rsvp-status" id="rsvp-confirm-status"></p>
         <button type="button" class="btn" id="rsvp-confirm-btn">Confirm Response</button>
@@ -2284,8 +2299,14 @@
     var WEDDING_DATE = new Date(2027, 1, 26, 14, 0, 0); // Feb 26, 2027, 2:00 PM
 
     /* =============================================================
-       CONFIG — Firebase (used by the guestbook / message wall and by the
-       RSVP guest registry)
+       CONFIG — Guest list (the script inside the wedding Google Sheet)
+       Paste the web app address here, in admin.html AND in seating.html.
+       Setup steps are in wedding-site.md.
+    ============================================================= */
+    var GUEST_LIST_URL = "https://script.google.com/macros/s/AKfycbz9oQvVCBpTq9HV80yNbOVUyzN0iY1T1Z6WCE-8S_a3uS2w-mUoO7PEHbB2YRjNDVw/exec";
+
+    /* =============================================================
+       CONFIG — Firebase (used by the guestbook / message wall)
        Replace every value below with your own Firebase project's config.
     ============================================================= */
     var FIREBASE_CONFIG = {
@@ -2470,7 +2491,6 @@
     firebase.initializeApp(FIREBASE_CONFIG);
     var db = firebase.firestore();
     var messagesRef = db.collection('messages');
-    var guestsRef = db.collection('guests');
 
     function escapeHtml(str) {
       var div = document.createElement('div');
@@ -2526,9 +2546,21 @@
       });
     });
 
-    /* ---------- RSVP (guest registry lookup) ---------- */
-    function normalizeGuestName(name) {
-      return name.trim().toLowerCase().replace(/\s+/g, ' ');
+    /* ---------- RSVP (reads and writes the Google Sheet guest list) ---------- */
+    function callGuestList(action, payload) {
+      // text/plain keeps this a "simple" request, which Apps Script needs.
+      return fetch(GUEST_LIST_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ action: action }, payload))
+      }).then(function (res) {
+        return res.json();
+      }).then(function (reply) {
+        if (reply.ok) return reply.data;
+        var err = new Error(reply.message);
+        err.code = reply.error;
+        throw err;
+      });
     }
 
     function toRomanNumeral(num) {
@@ -2545,32 +2577,33 @@
       return out + '.';
     }
 
-    function renderSeatList(guestData) {
+    // Someone who isn't the main guest can only answer for themselves; the script enforces this too.
+    function renderSeatList(guests, mainName) {
       document.getElementById('rsvp-confirm-status').textContent = '';
-      var seatNames = guestData.seatNames || [];
-      var savedResponses = guestData.responses;
-      document.getElementById('rsvp-seat-count').textContent = seatNames.length;
+      var anyLocked = guests.some(function (g) { return g.editable === false; });
+      document.getElementById('rsvp-confirm-sub').textContent = anyLocked
+        ? 'You can reply for yourself here. ' + mainName + ' can reply for everyone on this invitation.'
+        : 'Toggle each name below to mark who will be attending.';
+      document.getElementById('rsvp-seat-count').textContent = guests.length;
 
       var names = [];
       var html = '';
-      for (var i = 0; i < seatNames.length; i++) {
-        var name = seatNames[i];
-        var attending = true;
-        if (savedResponses && savedResponses[i]) {
-          name = savedResponses[i].name;
-          attending = !!savedResponses[i].attending;
-        }
-        names.push(name);
+      for (var i = 0; i < guests.length; i++) {
+        var locked = guests[i].editable === false;
+        var attending = locked ? guests[i].rsvp === 'YES' : guests[i].rsvp !== 'NO';
+        var answer = locked && guests[i].rsvp !== 'YES' && guests[i].rsvp !== 'NO' ? 'No reply yet'
+          : attending ? 'Joyfully Accepts' : 'Regretfully Declines';
+        names.push(guests[i].rsvpName || guests[i].name);
         html += '' +
-          '<div class="seat-row" data-index="' + i + '">' +
+          '<div class="seat-row' + (locked ? ' locked' : '') + '" data-index="' + i + '">' +
           '<span class="seat-index">' + toRomanNumeral(i + 1) + '</span>' +
-          '<input type="text" class="seat-name-input" maxlength="80" />' +
+          '<input type="text" class="seat-name-input" maxlength="80"' + (locked ? ' disabled' : '') + ' />' +
           '<label class="seat-toggle">' +
-          '<input type="checkbox" class="seat-toggle-input"' + (attending ? ' checked' : '') + ' />' +
+          '<input type="checkbox" class="seat-toggle-input"' + (attending ? ' checked' : '') + (locked ? ' disabled' : '') + ' />' +
           '<span class="seat-toggle-track"><span class="seat-toggle-thumb"></span></span>' +
           '</label>' +
           '<span class="seat-toggle-label' + (attending ? '' : ' declined') + '">' +
-          (attending ? 'Joyfully Accepts' : 'Regretfully Declines') +
+          answer +
           '</span>' +
           '</div>';
       }
@@ -2604,14 +2637,13 @@
     }
 
     document.getElementById('rsvp-back-btn').addEventListener('click', function () {
-      currentGuestId = null;
-      currentGuestData = null;
+      currentInvitation = null;
       showRsvpState('lookup');
     });
 
     var rsvpConfirmBtn = document.getElementById('rsvp-confirm-btn');
     rsvpConfirmBtn.addEventListener('click', function () {
-      if (!currentGuestId) return;
+      if (!currentInvitation) return;
       var responses = collectResponses();
       var hasEmptyName = responses.some(function (r) { return !r.name; });
       if (hasEmptyName) {
@@ -2622,11 +2654,13 @@
       rsvpConfirmBtn.disabled = true;
       rsvpConfirmBtn.textContent = 'Sending…';
 
-      guestsRef.doc(currentGuestId).update({
-        responses: responses,
-        respondedAt: firebase.firestore.FieldValue.serverTimestamp()
+      callGuestList('respond', {
+        name: currentInvitation.typed,
+        guests: currentInvitation.guests.map(function (g) { return g.name; }),
+        responses: responses
       }).then(function () {
-        var acceptedCount = responses.filter(function (r) { return r.attending; }).length;
+        var guests = currentInvitation.guests;
+        var acceptedCount = responses.filter(function (r, i) { return r.attending && guests[i].editable !== false; }).length;
         var msg = acceptedCount > 0
           ? 'Your RSVP has been received. We can’t wait to celebrate with you.'
           : 'Your RSVP has been received. We’ll miss you, but thank you for letting us know.';
@@ -2638,7 +2672,9 @@
         console.error('RSVP send failed:', err);
         rsvpConfirmBtn.disabled = false;
         rsvpConfirmBtn.textContent = 'Confirm Response';
-        setRsvpConfirmStatus('Sorry, your RSVP could not be sent. Please try again.', true);
+        setRsvpConfirmStatus(err.code === 'changed' || err.code === 'not_found' || err.code === 'ambiguous'
+          ? 'Your invitation was just updated. Please search your name again.'
+          : 'Sorry, your RSVP could not be sent. Please try again.', true);
       });
     });
 
@@ -2659,8 +2695,7 @@
     var rsvpStatusEl = document.getElementById('rsvp-status');
     var rsvpNameInput = document.getElementById('r-name');
     var rsvpFindBtn = document.getElementById('rsvp-find-btn');
-    var currentGuestId = null;
-    var currentGuestData = null;
+    var currentInvitation = null; // { typed, guests }
 
     function setRsvpStatus(message, isError) {
       rsvpStatusEl.textContent = message;
@@ -2679,23 +2714,26 @@
         setRsvpStatus('Please enter your name above.', true);
         return;
       }
-      var id = normalizeGuestName(typed);
+      if (rsvpFindBtn.disabled) return; // Enter pressed while still searching
       rsvpFindBtn.disabled = true;
       setRsvpStatus('Searching…', false);
 
-      guestsRef.doc(id).get().then(function (doc) {
+      callGuestList('lookup', { name: typed }).then(function (invitation) {
         rsvpFindBtn.disabled = false;
-        if (!doc.exists) {
-          setRsvpStatus('We couldn’t find that name on our guest list. Please check the spelling, or enter it exactly as printed on your invitation.', true);
-          return;
-        }
-        currentGuestId = id;
-        currentGuestData = doc.data();
+        currentInvitation = { typed: typed, guests: invitation.guests };
         setRsvpStatus('Ready — enter your name above', false);
-        renderSeatList(currentGuestData);
+        renderSeatList(invitation.guests, invitation.main);
         showRsvpState('confirm');
       }).catch(function (err) {
         rsvpFindBtn.disabled = false;
+        if (err.code === 'not_found') {
+          setRsvpStatus('We couldn’t find that name on our guest list. Please check the spelling, or enter it exactly as printed on your invitation.', true);
+          return;
+        }
+        if (err.code === 'ambiguous') {
+          setRsvpStatus('More than one invitation matches that name. Please enter it exactly as printed on your invitation.', true);
+          return;
+        }
         console.error('Guest lookup failed:', err);
         setRsvpStatus('Something went wrong looking up your invitation. Please try again.', true);
       });

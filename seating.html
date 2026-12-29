@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seating Plan — Khen &amp; Tine</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f9faf9;
+    --panel: #ffffff;
+    --ink: #2c3540;
+    --muted: #6b7580;
+    --accent: #c6a256;
+    --accent-dark: #a8843c;
+    --blue-deep: #26374a;
+    --blue: #5c7994;
+    --line: #dbe2e8;
+    --seat-empty: #f1e9df;
+    --seat-full: #d8c3a5;
+    --seat-accent: #b08968;
+    --seat-accent-dark: #8c6b4f;
+    --table-ink: #3d3630;
+    --table-muted: #8a7f73;
+    --on-accent: #26374a;
+    --danger: #b5566a;
+    --ok: #7a9e7e;
+    --shadow: 0 4px 16px rgba(38,55,74,.08);
+    --serif: 'Playfair Display', Georgia, serif;
+    --sans: 'Jost', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: var(--sans);
+    font-weight: 300;
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  [hidden] { display: none !important; }
+
+  /* Header */
+  header {
+    display: flex; align-items: center; flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 12px 20px;
+    background: var(--blue-deep);
+    box-shadow: var(--shadow);
+    z-index: 10;
+  }
+  header h1 { font-family: var(--serif); font-size: 20px; font-weight: 500; margin: 0; color: #fff; }
+  header h1 .ring { color: var(--accent); }
+  .stats { display: flex; gap: 16px; }
+  .stat { font-size: 13px; color: rgba(255,255,255,.65); }
+  .stat b { color: #fff; font-size: 15px; font-weight: 500; }
+  .spacer { flex: 1; }
+  .toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .sync { font-size: 12px; color: rgba(255,255,255,.7); padding: 0 6px; white-space: nowrap; }
+  .sync::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; }
+  .sync.ok { color: #a9d3ad; }
+  .sync.busy { color: var(--accent); }
+  .sync.bad { color: #f0a3b2; }
+
+  button {
+    font: inherit; font-size: 13px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    padding: 8px 14px; border-radius: 8px; transition: border-color .15s, color .15s, background .15s;
+    min-height: 36px;
+  }
+  button:hover { border-color: var(--accent); color: var(--accent-dark); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 400; }
+  button.primary:hover { background: var(--accent-dark); color: var(--on-accent); }
+  button.danger { color: var(--danger); }
+  button.danger:hover { border-color: var(--danger); color: var(--danger); }
+  header button:not(.primary) { background: rgba(255,255,255,.07); color: #fff; border-color: rgba(255,255,255,.25); }
+  header button:not(.primary):hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+
+  .main { display: flex; flex: 1; min-height: 0; position: relative; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 290px; min-width: 290px; background: var(--panel);
+    border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .sidebar h2 { font-family: var(--serif); font-size: 17px; font-weight: 500; margin: 0; padding: 16px 16px 10px; }
+  .add-area { padding: 0 16px 12px; border-bottom: 1px solid var(--line); }
+  textarea, input[type=text], input[type=password], input[type=number], select {
+    font: inherit; font-size: 16px; color: var(--ink); background: #fff;
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%;
+  }
+  .add-area textarea { min-height: 42px; resize: vertical; }
+  .add-row { display: flex; gap: 6px; margin-top: 6px; }
+  .add-row input { flex: 1; font-size: 14px; }
+  .add-hint { font-size: 12px; color: var(--muted); margin: 6px 2px 8px; }
+  .search { padding: 12px 16px 6px; }
+  .search input { font-size: 14px; }
+  .groups { display: flex; flex-wrap: wrap; gap: 5px; padding: 4px 16px 8px; }
+  .gpill {
+    min-height: 28px; padding: 3px 10px; font-size: 12px; border-radius: 14px;
+    display: inline-flex; align-items: center; gap: 5px; background: #f5f7f8;
+  }
+  .gpill i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .gpill.on { background: var(--blue-deep); color: #fff; border-color: var(--blue-deep); }
+
+  .pool { flex: 1; overflow-y: auto; padding: 6px 12px 20px; display: flex; flex-direction: column; gap: 6px; }
+  .pool.dragover { background: #eef1f3; }
+  .pool-empty { color: var(--muted); font-size: 14px; font-style: italic; padding: 12px 6px; text-align: center; }
+
+  .chip {
+    display: flex; align-items: center; gap: 8px;
+    background: #f5f7f8; border: 1px solid var(--line); border-radius: 20px;
+    padding: 4px 6px 4px 12px; font-size: 14px; cursor: grab; user-select: none;
+    min-height: 40px;
+  }
+  .chip:hover { box-shadow: 0 2px 8px rgba(38,55,74,.12); }
+  .chip.dragging { opacity: .4; }
+  .chip.selected { background: var(--blue-deep); color: #fff; border-color: var(--blue-deep); }
+  .chip .dot { width: 9px; height: 9px; border-radius: 50%; background: #cfd6dc; flex: none; }
+  .chip .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip .note-mark { font-size: 11px; color: var(--muted); max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip.selected .note-mark { color: rgba(255,255,255,.7); }
+  .chip .ib { border: none; background: none; color: var(--muted); font-size: 14px; padding: 0; width: 30px; height: 30px; min-height: 30px; border-radius: 50%; }
+  .chip .ib:hover { background: rgba(0,0,0,.06); color: var(--ink); }
+  .chip.selected .ib { color: rgba(255,255,255,.8); }
+
+  /* Canvas */
+  .canvas-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+  .canvas-tip {
+    position: absolute; bottom: 12px; left: 16px; background: rgba(38,55,74,.75); color: #fff;
+    font-size: 12px; padding: 5px 11px; border-radius: 20px; pointer-events: none; z-index: 5;
+  }
+  .canvas-bar {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 8px 16px;
+    background: var(--panel); border-bottom: 1px solid var(--line);
+  }
+  .canvas-bar .find {
+    width: 240px; font-size: 14px; padding-left: 30px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237d8791' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='21' y1='21' x2='16.5' y2='16.5'/%3E%3C/svg%3E") no-repeat 9px center;
+  }
+  .find-hint { font-size: 13px; color: var(--muted); }
+  .find-hint.found { color: var(--accent-dark); }
+  .find-hint.miss { color: var(--danger); }
+  .zoom-controls { display: flex; align-items: center; gap: 6px; }
+  .zoom-controls button { padding: 4px 11px; }
+  .zoom-controls .zlabel { font-size: 13px; color: var(--muted); min-width: 44px; text-align: center; }
+  .selbar {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; width: 100%;
+    background: var(--blue-deep); color: #fff; border-radius: 10px; padding: 6px 8px 6px 14px; font-size: 14px;
+  }
+  .selbar b { font-weight: 500; }
+  .selbar span.hint { color: rgba(255,255,255,.7); font-size: 13px; }
+  .selbar button { min-height: 32px; padding: 4px 12px; background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.3); }
+
+  .canvas { flex: 1; overflow: auto; padding: 26px; position: relative; touch-action: none; }
+  .world {
+    position: relative; width: 2400px; height: 1600px; zoom: 1; cursor: grab; touch-action: none;
+    background-image:
+      linear-gradient(to right, rgba(38,55,74,.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(38,55,74,.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .canvas.panning, .canvas.panning .world { cursor: grabbing; }
+  .canvas-empty { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); width: 90%; text-align: center; color: var(--muted); pointer-events: none; }
+  .canvas-empty p { font-size: 16px; }
+
+  .table { position: absolute; }
+  .table.moving { z-index: 50; }
+  .table .surface {
+    position: absolute; inset: 34px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #fffdfb, #efe4d5);
+    border: 2px solid var(--seat-full);
+    box-shadow: var(--shadow), inset 0 0 24px rgba(140,107,79,.08);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 10px; cursor: grab; touch-action: none;
+  }
+  .table.moving .surface { cursor: grabbing; box-shadow: 0 10px 28px rgba(80,60,40,.22); }
+  .table .tcontent { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .table .tname { font-size: 15px; font-weight: 500; color: var(--table-ink); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: text; }
+  .table.long .surface { inset: 14px; border-radius: 16px; }
+  .table.long .tname { max-width: 280px; }
+  .table .tcount { font-size: 12px; color: var(--table-muted); margin-top: 3px; }
+  .table .tcount.full { color: var(--ok); font-weight: 400; }
+  .table .tmenu { display: flex; gap: 6px; justify-content: center; margin-bottom: 7px; opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .table:hover .tmenu, .table:focus-within .tmenu { opacity: 1; pointer-events: auto; }
+  .table .tmenu button { padding: 2px 10px; font-size: 12px; border-radius: 6px; background: #fff; min-height: 26px; }
+  .table .rotate-handle {
+    position: absolute; top: -7px; right: -7px; width: 28px; height: 28px; border-radius: 50%;
+    background: #fff; border: 2px solid var(--seat-accent); color: var(--seat-accent-dark);
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+    cursor: grab; touch-action: none; z-index: 8; box-shadow: 0 1px 4px rgba(80,60,40,.3);
+    opacity: 0; pointer-events: none; transition: opacity .15s;
+  }
+  .table:hover .rotate-handle, .table .rotate-handle.rotating { opacity: 1; pointer-events: auto; }
+  .table .rotate-handle.rotating { cursor: grabbing; background: var(--seat-accent-dark); color: #fff; }
+
+  .seat {
+    position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%;
+    background: var(--seat-empty); border: 2px dashed #d9cdbd;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; text-align: center; line-height: 1.05; padding: 3px; cursor: pointer;
+    transition: background .12s, border-color .12s, transform .08s;
+  }
+  .seat.occupied { background: var(--seat-accent); border: 3px solid var(--seat-accent-dark); color: #fff; cursor: grab; font-size: 11px; }
+  .seat.occupied .sname { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; word-break: break-word; }
+  .seat .snum { color: var(--table-muted); }
+  .seat.dragover, .targeting .seat:not(.occupied):hover { border-color: var(--seat-accent); background: #efe0cd; transform: scale(1.12); }
+  .targeting .seat:not(.occupied) { border-color: var(--blue); }
+  .seat.reject { animation: shake .3s; border-color: var(--danger); }
+  .seat.occupied.dragging { opacity: .4; }
+  .seat.selected { box-shadow: 0 0 0 4px var(--blue-deep); z-index: 6; }
+  .seat .sdel {
+    position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+    width: 20px; height: 20px; min-height: 20px; border-radius: 50%;
+    background: var(--danger); color: #fff; border: 2px solid #fff;
+    font-size: 11px; line-height: 1; display: none; padding: 0; z-index: 7;
+    align-items: center; justify-content: center;
+  }
+  .seat.occupied:hover .sdel { display: flex; }
+  .seat.found { border: 3px solid var(--danger) !important; background: var(--danger); color: #fff; z-index: 6; animation: pulse 1.1s ease-in-out infinite; }
+  .table.found .surface { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(193,102,107,.35), var(--shadow); }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 3px rgba(193,102,107,.55); } 50% { box-shadow: 0 0 0 11px rgba(193,102,107,0); } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+  /* Loading overlay */
+  .veil {
+    position: absolute; inset: 0; z-index: 40; background: rgba(249,250,249,.92);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 20px;
+  }
+  .veil h3 { font-family: var(--serif); font-weight: 500; font-size: 22px; margin: 0; }
+  .veil p { margin: 0; color: var(--muted); max-width: 420px; }
+
+  /* Dialog */
+  .modal { position: fixed; inset: 0; background: rgba(20,30,42,.45); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .dlg { background: #fff; border-radius: 14px; width: 100%; max-width: 420px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .dlg.wide { max-width: 760px; }
+  .dlg h3 { font-family: var(--serif); font-weight: 500; font-size: 21px; margin: 0; padding: 18px 20px 8px; }
+  .dlg .body { padding: 4px 20px 8px; overflow-y: auto; }
+  .dlg .body p { margin: 0 0 10px; line-height: 1.5; }
+  .dlg label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  .dlg .warn { color: var(--danger); font-size: 14px; margin-top: 10px; }
+  .dlg .row2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+  .dlg .actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; padding: 12px 20px 18px; border-top: 1px solid var(--line); }
+  .dlg .actions .left { margin-right: auto; }
+  .list-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px 20px; }
+  .list-cols section h4 { margin: 0 0 4px; font-family: var(--serif); font-weight: 500; font-size: 16px; }
+  .list-cols section h4 small { font-family: var(--sans); color: var(--muted); font-size: 12px; font-weight: 300; }
+  .list-cols ol { margin: 0; padding-left: 22px; font-size: 14px; line-height: 1.55; }
+  .list-cols ol li.empty { color: var(--muted); font-style: italic; }
+  .tabs { display: flex; gap: 6px; margin: 0 0 12px; }
+  .tabs button.on { background: var(--blue-deep); color: #fff; border-color: var(--blue-deep); }
+  .alpha { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .alpha td { padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  .alpha td:last-child { color: var(--muted); }
+
+  .hlink { color: #fff; font-size: 13px; padding: 8px 6px; }
+  #loginForm { width: 280px; text-align: left; }
+  #loginForm label { display: block; font-size: 14px; margin-bottom: 12px; }
+  #loginForm input { margin-top: 4px; }
+  #loginForm .warn { color: var(--danger); }
+  .maybe-title { font-size: 13px; font-weight: 500; color: var(--muted); margin: 14px 4px 2px; }
+  .chip.maybe { background: #fff; border-style: dashed; cursor: default; color: var(--muted); }
+  .chip .ib.wide { width: auto; padding: 0 10px; font-size: 13px; color: var(--accent-dark); border-radius: 8px; }
+  .seat.confirmed { background: #4a7a57; border-color: #335a3e; }
+  .seat .smark { position: absolute; bottom: -9px; left: 50%; margin-left: -9px; width: 18px; height: 18px; border-radius: 50%; background: #fff; color: #335a3e; font-size: 12px; font-weight: 500; line-height: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .chip.confirmed .note-mark { color: #335a3e; }
+  .chip.confirmed.selected .note-mark { color: #fff; }
+  .legend { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin: 0 4px 0 8px; vertical-align: -1px; background: var(--seat-accent); }
+  .legend i.yes { background: #4a7a57; }
+  .legend i.no { background: #8d8a87; }
+  .seat.declined { background: #8d8a87; border-color: #6f6c69; }
+  .seat.declined .sname, .chip.declined .name { text-decoration: line-through; }
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    background: var(--blue-deep); color: #fff; padding: 10px 18px; border-radius: 8px;
+    font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 300; max-width: 90vw; text-align: center;
+  }
+  .toast.show { opacity: .96; }
+
+  @media (max-width: 760px) {
+    header { padding: 10px 12px; }
+    header h1 { font-size: 17px; }
+    .main { flex-direction: column; }
+    .sidebar { width: auto; min-width: 0; max-height: 40vh; border-right: 0; border-bottom: 1px solid var(--line); }
+    .sidebar h2 { display: none; }
+    .add-area { padding-top: 10px; }
+    .canvas-bar .find { width: 170px; }
+    .canvas { padding: 12px; }
+    .canvas-tip { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+  <header>
+    <h1><span class="ring">◦</span> Khen &amp; Justine Wedding Seating Plan</h1>
+    <div class="stats">
+      <span class="stat">Total <b id="statTotal">0</b></span>
+      <span class="stat">Seated <b id="statSeated">0</b></span>
+      <span class="stat">Unseated <b id="statUnseated">0</b></span>
+      <span class="stat">Confirmed <b id="statConfirmed">0</b></span>
+      <span class="stat">Tables <b id="statTables">0</b></span>
+    </div>
+    <div class="spacer"></div>
+    <div class="toolbar">
+      <span class="sync busy" id="syncStatus">Connecting…</span>
+      <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>Undo</button>
+      <button id="redoBtn" title="Redo (Ctrl+Y)" disabled>Redo</button>
+      <button id="listBtn">Seating list</button>
+      <button id="refreshBtn" title="Get the latest from the sheet">Refresh</button>
+      <button class="primary" id="addTableBtn">Add table</button>
+      <a class="hlink" href="admin.html">Guest list</a>
+      <button id="logoutBtn">Log out</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar">
+      <h2>Unseated guests</h2>
+      <div class="add-area">
+        <div class="add-row">
+          <input type="text" id="nameInput" maxlength="80" placeholder="New guest's name" aria-label="New guest's name">
+          <button id="addNamesBtn">Add</button>
+        </div>
+        <div class="add-hint">Tap a guest, then tap a seat — or drag.</div>
+      </div>
+      <div class="search"><input type="text" id="searchInput" placeholder="Search unseated guests…"></div>
+      <div class="groups" id="groups"></div>
+      <div class="pool" id="pool"></div>
+    </aside>
+
+    <section class="canvas-wrap">
+      <div class="canvas-bar">
+        <input type="text" id="canvasSearch" class="find" placeholder="Find a guest on the plan…">
+        <span id="findHint" class="find-hint"></span>
+        <span class="legend"><i class="yes"></i>Confirmed <i class="wait"></i>Waiting <i class="no"></i>Declined</span>
+        <div class="spacer"></div>
+        <div class="zoom-controls">
+          <button id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+          <span class="zlabel" id="zoomLabel">100%</span>
+          <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+          <button id="zoomFit" title="Fit all tables on screen">Fit</button>
+        </div>
+        <div class="selbar" id="selBar" hidden>
+          <span>Selected <b id="selName"></b></span>
+          <span class="hint" id="selHint">— tap an empty seat to place</span>
+          <span class="spacer"></span>
+          <button id="selEdit">Details</button>
+          <button id="selUnseat">Unseat</button>
+          <button id="selCancel">Cancel</button>
+        </div>
+      </div>
+      <div class="canvas" id="canvas"><div class="world" id="world"></div></div>
+      <div class="canvas-tip">Drag empty space to pan · Ctrl+scroll to zoom · Ctrl+Z to undo</div>
+    </section>
+
+    <div class="veil" id="veil">
+      <h3 id="veilTitle">Loading your seating plan…</h3>
+      <p id="veilMsg"></p>
+      <button id="veilRetry" class="primary" hidden>Try again</button>
+      <form id="loginForm" hidden>
+        <label>Email <input type="text" inputmode="email" id="loginEmail" autocomplete="username" required></label>
+        <label>Password <input type="password" id="loginPassword" autocomplete="current-password" required></label>
+        <button class="primary" id="loginBtn">Log in</button>
+        <p class="warn" id="loginError" role="alert"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+      <h3 id="dlgTitle"></h3>
+      <div class="body" id="dlgBody"></div>
+      <div class="actions" id="dlgActions"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Connection ----------
+  // Same address as in index.html and admin.html. Setup steps are in wedding-site.md.
+  var GUEST_LIST_URL = "https://script.google.com/macros/s/AKfycbz9oQvVCBpTq9HV80yNbOVUyzN0iY1T1Z6WCE-8S_a3uS2w-mUoO7PEHbB2YRjNDVw/exec";
+  // Same Firebase project as admin.html, used for login only.
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBSwuwpeqabIRAYBvIk2awF5zRR9DH0Lug",
+    authDomain: "khen-tine-wedding.firebaseapp.com",
+    projectId: "khen-tine-wedding",
+    storageBucket: "khen-tine-wedding.firebasestorage.app",
+    messagingSenderId: "794852863894",
+    appId: "1:794852863894:web:406150f1f36ea153ff37b7",
+    measurementId: "G-X7R8SL4ZV9"
+  };
+  firebase.initializeApp(FIREBASE_CONFIG);
+  var auth = firebase.auth();
+
+  // ---------- Config ----------
+  var ROUND_SEATS = 10, LONG_SEATS = 8, MIN_SEATS = 1, MAX_SEATS = 24;
+  var ZOOM_KEY = "weddingSeatingPlan.zoom";
+  var GROUP_COLORS = ["#5c7994", "#b5566a", "#7a9e7e", "#c6a256", "#8a6fb0", "#d08a4f", "#4f9ea3", "#a0785a", "#6d8f3e", "#c27aa0"];
+
+  // ---------- State ----------
+  var state = { guests: [], tables: [] };
+  var mode = "loading";   // loading | ready
+  var groupFilter = null; // null = all, "" = no group, else group name
+  var selectedId = null;
+
+  function uid(prefix) {
+    return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  // ---------- Reading the plan from the sheet ----------
+  function norm(s) {
+    return String(s || "").normalize("NFD").replace(/[\u0300-\u036f.]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  }
+  function byOrder(a, b) { return (a.order - b.order) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); }
+  function gridPos(i) { return { x: 20 + (i % 4) * 330, y: 20 + Math.floor(i / 4) * 330 }; }
+  function nextOrder(list) { return list.reduce(function (m, x) { return Math.max(m, x.order); }, -1) + 1; }
+
+  // Turns the sheet's rows into guests and tables with seats. Guests whose seat number is
+  // missing or already used get the first free seat; if there is none they stay unseated.
+  function buildPlan(data) {
+    var guests = data.guests.map(function (g) {
+      return {
+        id: "r" + g.row, row: g.row, order: g.row,
+        name: g.rsvpName || g.name, // the name they gave in their RSVP, if they changed it
+        sheetName: g.name,
+        group: [g.category, g.guestOf].filter(Boolean).join(" · "),
+        note: g.rsvp === "NO" ? "Declined" : g.rsvp === "YES" ? "Confirmed" : "",
+        declined: g.rsvp === "NO", confirmed: g.rsvp === "YES",
+        ageGroup: g.ageGroup, category: g.category, guestOf: g.guestOf,
+        sheet: { table: g.table, seat: g.seat }
+      };
+    });
+    var byName = {};
+    var tables = data.tables.map(function (t) {
+      var out = {
+        id: t.id, name: t.name, shape: t.shape, cap: t.seats,
+        x: Math.max(0, t.x), y: Math.max(0, t.y), rotation: t.rotation, order: t.order, seats: []
+      };
+      resizeSeats(out);
+      byName[norm(t.name)] = out;
+      return out;
+    }).sort(byOrder);
+
+    var waiting = [];
+    guests.forEach(function (g) {
+      if (!g.sheet.table) return;
+      var t = byName[norm(g.sheet.table)], i = g.sheet.seat - 1;
+      if (t && i >= 0 && i < t.cap && !t.seats[i]) t.seats[i] = g.id;
+      else waiting.push(g);
+    });
+    waiting.forEach(function (g) {
+      var t = byName[norm(g.sheet.table)], i = t ? t.seats.indexOf(null) : -1;
+      if (i !== -1) { t.seats[i] = g.id; return; }
+      g.unplaced = true; // leave what the sheet says until someone seats them
+      g.note = (g.note ? g.note + ". " : "") + "Sheet says: " + g.sheet.table;
+    });
+    return { guests: guests, tables: tables };
+  }
+
+  function isLong(t) { return t.shape === "long"; }
+  function capOf(t) { return t.cap; }
+  function resizeSeats(t) {
+    while (t.seats.length < t.cap) t.seats.push(null);
+    if (t.seats.length > t.cap) t.seats = t.seats.slice(0, t.cap);
+  }
+  function dims(t) {
+    var cap = capOf(t);
+    if (isLong(t)) return { w: Math.max(620, 110 + (cap - 1) * 70), h: 110 };
+    var s = Math.max(240, Math.ceil(cap * 64 / Math.PI));
+    return { w: s, h: s };
+  }
+
+  // ---------- Lookups ----------
+  function guestById(id) {
+    for (var i = 0; i < state.guests.length; i++) if (state.guests[i].id === id) return state.guests[i];
+    return null;
+  }
+  function tableById(id) {
+    for (var i = 0; i < state.tables.length; i++) if (state.tables[i].id === id) return state.tables[i];
+    return null;
+  }
+  function seatedIds() {
+    var set = {};
+    state.tables.forEach(function (t) { t.seats.forEach(function (g) { if (g && guestById(g)) set[g] = true; }); });
+    return set;
+  }
+  function findSeatOf(guestId) {
+    for (var i = 0; i < state.tables.length; i++) {
+      var idx = state.tables[i].seats.indexOf(guestId);
+      if (idx !== -1) return { table: state.tables[i], index: idx };
+    }
+    return null;
+  }
+  function groupNames() {
+    var seen = {};
+    state.guests.forEach(function (g) { if (g.group) seen[g.group] = true; });
+    return Object.keys(seen).sort(function (a, b) { return a.localeCompare(b); });
+  }
+  function groupColor(name) {
+    if (!name) return null;
+    var h = 0;
+    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    return GROUP_COLORS[h % GROUP_COLORS.length];
+  }
+
+  // ---------- Undo / redo ----------
+  var undoStack = [], redoStack = [];
+  function snap() { return JSON.stringify(state.tables); }
+  function checkpoint() {
+    undoStack.push(snap());
+    if (undoStack.length > 80) undoStack.shift();
+    redoStack = [];
+    renderUndo();
+  }
+  function restore(json) {
+    state.tables = JSON.parse(json);
+    commit();
+  }
+  function undo() {
+    if (!canEdit() || !undoStack.length) return;
+    redoStack.push(snap()); restore(undoStack.pop()); toast("Undone.");
+  }
+  function redo() {
+    if (!canEdit() || !redoStack.length) return;
+    undoStack.push(snap()); restore(redoStack.pop()); toast("Redone.");
+  }
+  function renderUndo() {
+    document.getElementById("undoBtn").disabled = !undoStack.length || !canEdit();
+    document.getElementById("redoBtn").disabled = !redoStack.length || !canEdit();
+  }
+
+  function canEdit() { return mode === "ready" && !locked; }
+  function guard() {
+    if (canEdit()) return true;
+    toast(mode === "ready" ? "One moment, still saving…" : "Still loading the seating plan…");
+    return false;
+  }
+  function commit() { save(); render(); }
+
+  // ---------- Saving ----------
+  // Changes show at once, then go to the sheet together a moment later. `server` is the last
+  // answer from the sheet; each save sends only what differs from it.
+  var SAVE_DELAY = 800, RETRY_DELAY = 5000;
+  var server = null;      // { guests, tables } as last sent by the sheet
+  var locked = false;     // a guest is being added, edited or removed
+  var sending = false, failing = false, timer = null;
+  var session = 0;        // goes up at each login or logout, so late answers are ignored
+  var busy = 0;           // a drag is in progress
+  var pendingAnswer = null;
+
+  function callGuestList(action, payload) {
+    return auth.currentUser.getIdToken().then(function (token) {
+      // text/plain keeps this a "simple" request, which Apps Script needs.
+      return fetch(GUEST_LIST_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(Object.assign({ action: action, token: token }, payload))
+      });
+    }).then(function (res) { return res.json(); }).then(function (reply) {
+      if (reply.ok) return reply.data;
+      var err = new Error(reply.message);
+      err.code = reply.error;
+      throw err;
+    });
+  }
+
+  function tableDoc(t) {
+    return {
+      id: t.id, name: t.name, shape: t.shape, seats: t.cap, x: Math.round(t.x), y: Math.round(t.y),
+      rotation: Math.round(t.rotation || 0), order: t.order
+    };
+  }
+  // guest id -> { table, seat }, as the sheet stores it
+  function placements(plan) {
+    var out = {};
+    plan.guests.forEach(function (g) { out[g.id] = g.unplaced ? g.sheet : { table: "", seat: 0 }; });
+    plan.tables.forEach(function (t) {
+      t.seats.forEach(function (id, i) { if (id && out[id]) out[id] = { table: t.name, seat: i + 1 }; });
+    });
+    return out;
+  }
+  function changes() {
+    var request = { tables: [], removedTables: [], seats: [] };
+    var old = {};
+    server.tables.forEach(function (t) { old[t.id] = JSON.stringify(t); });
+    state.tables.forEach(function (t) {
+      var doc = tableDoc(t);
+      if (old[t.id] !== JSON.stringify(doc)) request.tables.push(doc);
+      delete old[t.id];
+    });
+    request.removedTables = Object.keys(old);
+    var now = placements(state);
+    state.guests.forEach(function (g) {
+      var p = now[g.id];
+      if (p.table === g.sheet.table && p.seat === g.sheet.seat) return;
+      request.seats.push({ row: g.row, name: g.sheetName, from: g.sheet, table: p.table, seat: p.seat });
+    });
+    return request;
+  }
+  function hasChanges() {
+    if (!dirty) return false;
+    var c = changes();
+    return !!(c.tables.length || c.removedTables.length || c.seats.length);
+  }
+
+  var dirty = false; // something was changed here since the last answer was taken in
+  function save() {
+    dirty = true;
+    schedule(SAVE_DELAY);
+    renderSync();
+  }
+  function schedule(delay) {
+    clearTimeout(timer);
+    timer = setTimeout(flush, delay);
+  }
+  // Sends what has changed. Resolves once there is nothing left to send, or rejects.
+  var current = null;
+  function flush() {
+    clearTimeout(timer);
+    if (current) return current.then(flush);
+    if (busy) { schedule(SAVE_DELAY); return Promise.resolve(); }
+    if (mode !== "ready" || !hasChanges()) { dirty = false; renderSync(); return Promise.resolve(); }
+    var mine = session, sent = snapshot();
+    sending = true;
+    renderSync();
+    current = callGuestList("saveSeating", changes()).then(function (data) {
+      if (mine !== session) return;
+      failing = false;
+      take(data, sent);
+    }, function (err) {
+      if (mine !== session) return;
+      console.error("Saving the seating plan failed:", err);
+      if (!err.code || err.code === "server") {
+        failing = true;
+        schedule(RETRY_DELAY);
+        throw err;
+      }
+      failing = false;
+      return reload((err.code === "stale" ? "The sheet had changed" : err.message.replace(/\.$/, "")) +
+        ". Your last change wasn't saved; this is the latest plan.");
+    });
+    var clear = function () { current = null; sending = false; renderSync(); };
+    current.then(clear, clear);
+    var result = current.then(function () { if (dirty) schedule(SAVE_DELAY); });
+    result.catch(function () { });
+    return result;
+  }
+
+  // ---------- Taking in the sheet's answer ----------
+  function snapshot() { return { where: placements(state), tables: state.tables.map(tableDoc) }; }
+
+  // sent: what this page held when it asked. Anything changed here since then is laid on top.
+  function take(data, sent) {
+    if (busy) { pendingAnswer = { data: data, sent: sent }; return; }
+    var local = snapshot();
+    var people = function (list) { return list.map(function (g) { return g.row + g.name; }).join("|"); };
+    if (!server || people(server.guests) !== people(data.guests)) { undoStack = []; redoStack = []; }
+    server = { guests: data.guests, tables: data.tables, maybe: data.maybe || [] };
+    var plan = buildPlan(server);
+    dirty = false;
+    if (sent) {
+      // Someone else's change came along too. Undo would reverse it, so start undo afresh.
+      if (JSON.stringify({ where: placements(plan), tables: plan.tables.map(tableDoc) }) !== JSON.stringify(sent)) { undoStack = []; redoStack = []; }
+      layOnTop(plan, sent, local);
+    }
+    state.guests = plan.guests;
+    state.tables = plan.tables;
+    if (selectedId && !guestById(selectedId)) selectedId = null;
+    render();
+  }
+  function layOnTop(plan, sent, local) {
+    if (JSON.stringify(sent) === JSON.stringify(local)) return;
+    dirty = true;
+    var before = {}, after = {};
+    sent.tables.forEach(function (t) { before[t.id] = t; });
+    local.tables.forEach(function (t) { after[t.id] = t; });
+    plan.tables = plan.tables.filter(function (t) { return after[t.id] || !before[t.id]; });
+    local.tables.forEach(function (t) {
+      if (JSON.stringify(before[t.id]) === JSON.stringify(t)) return;
+      var mine = plan.tables.filter(function (x) { return x.id === t.id; })[0];
+      if (!mine) { mine = { id: t.id, seats: [] }; plan.tables.push(mine); }
+      mine.name = t.name; mine.shape = t.shape; mine.cap = t.seats;
+      mine.x = t.x; mine.y = t.y; mine.rotation = t.rotation; mine.order = t.order;
+      resizeSeats(mine);
+    });
+    var moved = plan.guests.filter(function (g) {
+      return local.where[g.id] && JSON.stringify(sent.where[g.id]) !== JSON.stringify(local.where[g.id]);
+    });
+    moved.forEach(function (g) {
+      plan.tables.forEach(function (t) { var i = t.seats.indexOf(g.id); if (i !== -1) t.seats[i] = null; });
+    });
+    moved.forEach(function (g) {
+      var spot = local.where[g.id];
+      var t = plan.tables.filter(function (x) { return norm(x.name) === norm(spot.table); })[0];
+      if (t && spot.seat <= t.cap && !t.seats[spot.seat - 1]) t.seats[spot.seat - 1] = g.id;
+      g.unplaced = false;
+    });
+  }
+
+  // Dragging holds off new answers so they don't pull the item away.
+  function beginBusy() { busy++; }
+  function endBusy() {
+    busy = Math.max(0, busy - 1);
+    if (busy || !pendingAnswer) return;
+    var p = pendingAnswer;
+    pendingAnswer = null;
+    take(p.data, p.sent);
+    if (dirty) schedule(SAVE_DELAY);
+  }
+
+  // Loads the plan again, dropping anything that wasn't saved.
+  function reload(message) {
+    var mine = session;
+    return callGuestList("seating").then(function (data) {
+      if (mine !== session) return;
+      pendingAnswer = null;
+      undoStack = []; redoStack = [];
+      mode = "ready";
+      take(data);
+      showVeil(null);
+      if (message) toast(message);
+    }, function (err) {
+      if (mine !== session) return;
+      console.error("Loading the seating plan failed:", err);
+      mode = "loading";
+      showVeil("The seating plan couldn't be loaded", err.code && err.code !== "server" ? err.message : "Could not reach the sheet.", true);
+      render();
+    });
+  }
+
+  // Adds, edits or removes a guest. Seat changes are sent first so nothing gets lost.
+  function guestAction(action, payload, done) {
+    if (!guard()) return;
+    locked = true;
+    render();
+    var mine = session;
+    flush().then(function () { return callGuestList(action, payload); }).then(function (data) {
+      if (mine !== session) return;
+      locked = false;
+      take({ guests: data.guests, tables: data.tables || server.tables, maybe: data.maybe || server.maybe });
+      toast(done);
+    }, function (err) {
+      if (mine !== session) return;
+      console.error("Guest change failed:", err);
+      locked = false;
+      if (err.code === "stale") return reload("The sheet had changed, so nothing was saved. This is the latest plan.");
+      toast(err.code && err.code !== "server" ? err.message : "Could not reach the sheet. Nothing was saved.");
+      render();
+    });
+  }
+
+  function renderSync() {
+    var text = "All changes saved", cls = "ok";
+    if (mode !== "ready") { text = "Connecting…"; cls = "busy"; }
+    else if (failing) { text = "Not saved yet, retrying…"; cls = "bad"; }
+    else if (sending || locked || dirty) { text = "Saving…"; cls = "busy"; }
+    var node = document.getElementById("syncStatus");
+    node.textContent = text;
+    node.className = "sync " + cls;
+  }
+  window.addEventListener("beforeunload", function (e) {
+    if (mode === "ready" && (sending || locked || hasChanges())) { e.preventDefault(); e.returnValue = ""; }
+  });
+
+  function showVeil(title, message, retry) {
+    document.getElementById("veil").hidden = title === null;
+    document.getElementById("veilTitle").textContent = title || "";
+    document.getElementById("veilMsg").textContent = message || "";
+    document.getElementById("veilRetry").hidden = !retry;
+  }
+
+  // ---------- Mutations ----------
+  function removeGuest(g) {
+    if (selectedId === g.id) selectedId = null;
+    guestAction("remove", { guest: { row: g.row, name: g.sheetName } }, "Removed " + g.name + ".");
+  }
+  function deleteTable(table) {
+    if (!guard()) return;
+    checkpoint();
+    state.tables = state.tables.filter(function (t) { return t.id !== table.id; });
+    commit();
+    toast('Deleted "' + table.name + '". Undo is available.');
+  }
+  function placeGuest(guestId, targetTable, targetIndex) {
+    var from = findSeatOf(guestId);
+    var occupant = targetTable.seats[targetIndex];
+    if (occupant && !guestById(occupant)) occupant = null;
+    if (from && from.table === targetTable && from.index === targetIndex) return;
+    checkpoint();
+    if (occupant) {
+      if (from) from.table.seats[from.index] = occupant;
+    } else if (from) {
+      from.table.seats[from.index] = null;
+    }
+    targetTable.seats[targetIndex] = guestId;
+    commit();
+  }
+  // Shared drop/tap logic: refuses an empty seat at a full table unless the guest is already at that table.
+  function tryPlace(guestId, table, index, seatEl) {
+    if (!guard()) return false;
+    var occupant = table.seats[index] && guestById(table.seats[index]) ? table.seats[index] : null;
+    var cap = capOf(table);
+    var count = table.seats.filter(function (s) { return s && guestById(s); }).length;
+    var here = findSeatOf(guestId);
+    if (count >= cap && !occupant && !(here && here.table === table)) {
+      if (seatEl) { seatEl.classList.add("reject"); setTimeout(function () { seatEl.classList.remove("reject"); }, 300); }
+      toast("That table is full (" + cap + "/" + cap + ").");
+      return false;
+    }
+    placeGuest(guestId, table, index);
+    return true;
+  }
+  function unseat(guestId) {
+    if (!guard()) return;
+    var seat = findSeatOf(guestId);
+    if (!seat) return;
+    checkpoint();
+    seat.table.seats[seat.index] = null;
+    commit();
+  }
+  // ---------- Dialogs ----------
+  var modal = document.getElementById("modal");
+  var dlgActionsEl = document.getElementById("dlgActions");
+  var lastFocus = null;
+  function openDialog(title, nodes, actions, wide) {
+    lastFocus = document.activeElement;
+    document.getElementById("dlgTitle").textContent = title;
+    document.getElementById("dlg").className = "dlg" + (wide ? " wide" : "");
+    var body = document.getElementById("dlgBody");
+    body.innerHTML = "";
+    nodes.forEach(function (n) { body.appendChild(n); });
+    dlgActionsEl.innerHTML = "";
+    actions.forEach(function (a) {
+      var b = document.createElement("button");
+      b.textContent = a.label;
+      if (a.primary) { b.className = "primary"; b.dataset.primary = "1"; }
+      if (a.danger) b.className = "danger";
+      if (a.left) b.className += " left";
+      b.addEventListener("click", function () {
+        if (a.run && a.run() === false) return; // returning false keeps the dialog open
+        closeDialog();
+      });
+      dlgActionsEl.appendChild(b);
+    });
+    modal.hidden = false;
+    var first = body.querySelector("input, textarea, select") || dlgActionsEl.querySelector("[data-primary]") || dlgActionsEl.querySelector("button");
+    if (first) setTimeout(function () { first.focus(); if (first.select && first.type === "text") first.select(); }, 0);
+  }
+  function closeDialog() {
+    modal.hidden = true;
+    if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {}
+  }
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeDialog(); });
+  modal.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { e.preventDefault(); closeDialog(); }
+    if (e.key === "Enter" && e.target.tagName === "INPUT") {
+      e.preventDefault();
+      var p = dlgActionsEl.querySelector("[data-primary]");
+      if (p) p.click();
+    }
+  });
+  function el(tag, props, text) {
+    var n = document.createElement(tag);
+    if (props) Object.keys(props).forEach(function (k) { n.setAttribute(k, props[k]); });
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function field(labelText, input) {
+    var wrap = el("div");
+    var id = "f_" + Math.random().toString(36).slice(2, 8);
+    input.id = id;
+    var lab = el("label", { "for": id }, labelText);
+    wrap.appendChild(lab); wrap.appendChild(input);
+    return wrap;
+  }
+  function confirmBox(title, msg, okLabel, run) {
+    openDialog(title, [el("p", null, msg)], [{ label: "Cancel" }, { label: okLabel, primary: true, run: run }]);
+  }
+
+  function choices(select, values, value) {
+    (values.indexOf(value) === -1 ? values.concat([value]) : values).forEach(function (v) {
+      select.appendChild(el("option", { value: v }, v || "Not set"));
+    });
+    select.value = value;
+    return select;
+  }
+  // With no id this adds a new guest.
+  function editGuest(id, newName) {
+    var g = id ? guestById(id) : { sheetName: newName, ageGroup: "Adult", category: "Family", guestOf: "Both" };
+    if (!g) return;
+    var name = el("input", { type: "text", maxlength: "80" }); name.value = g.sheetName;
+    var age = choices(el("select"), ["", "Adult", "Kid"], g.ageGroup);
+    var category = choices(el("select"), ["Family", "Relative", "Friends", "Work", "Sponsor", "Other"], g.category);
+    var of = choices(el("select"), ["Khen", "Tine", "Both"], g.guestOf);
+    var seat = id && findSeatOf(id);
+    var where = el("p", null, !id ? "They'll be added to the guest list in the sheet." :
+      (seat ? "Seated at " + seat.table.name + ", seat " + (seat.index + 1) + "." : "Not seated yet.") + (g.note ? " " + g.note + "." : "") +
+      (g.name !== g.sheetName ? " Name given in RSVP: " + g.name + "." : ""));
+    where.style.color = "var(--muted)";
+    var warn = el("div", { "class": "warn" }); warn.hidden = true;
+    var row = el("div", { "class": "row2" });
+    row.appendChild(field("Category", category)); row.appendChild(field("Guest of", of));
+    var actions = [];
+    if (id) actions.push({ label: "Remove guest", danger: true, left: true, run: function () {
+      confirmBox("Remove guest?", 'Remove "' + g.name + '" from the guest list? This also clears their RSVP in the sheet.', "Remove", function () { removeGuest(g); });
+      return false;
+    } });
+    actions.push({ label: "Cancel" });
+    actions.push({ label: id ? "Save" : "Add guest", primary: true, run: function () {
+      var details = { name: name.value.trim(), ageGroup: age.value, category: category.value, guestOf: of.value };
+      if (!details.name) { warn.textContent = "Please enter a name."; warn.hidden = false; return false; }
+      var same = state.guests.some(function (x) { return x.id !== id && norm(x.sheetName) === norm(details.name); });
+      if (same && warn.hidden) {
+        warn.textContent = "Someone with this name is already on the list. Click again to save anyway.";
+        warn.hidden = false;
+        return false;
+      }
+      if (id) {
+        details.guest = { row: g.row, name: g.sheetName };
+        guestAction("update", details, "Saved " + details.name + ".");
+      } else {
+        document.getElementById("nameInput").value = "";
+        guestAction("add", details, "Added " + details.name + ".");
+      }
+    } });
+    openDialog(id ? "Guest details" : "Add a guest", [where, field("Name", name), field("Age group", age), row, warn], actions);
+  }
+
+  function editTable(table) {
+    var isNew = !table;
+    var t = table || { name: freeName(), shape: "round", cap: ROUND_SEATS, seats: [] };
+    var name = el("input", { type: "text", maxlength: "80" }); name.value = t.name;
+    var shape = el("select");
+    [["round", "Round"], ["long", "Long, one row"]].forEach(function (o) {
+      var op = el("option", { value: o[0] }, o[1]); shape.appendChild(op);
+    });
+    shape.value = t.shape;
+    var seats = el("input", { type: "number", min: String(MIN_SEATS), max: String(MAX_SEATS), inputmode: "numeric" });
+    function defaultCap() { return isLong({ shape: shape.value }) ? LONG_SEATS : ROUND_SEATS; }
+    seats.value = t.cap;
+    var capTouched = !isNew;
+    seats.addEventListener("input", function () { capTouched = true; });
+    function syncDefault() { if (!capTouched) seats.value = defaultCap(); }
+    shape.addEventListener("change", syncDefault);
+    var warn = el("div", { "class": "warn" }); warn.hidden = true;
+    var confirmedShrink = false;
+    var row = el("div", { "class": "row2" });
+    row.appendChild(field("Shape", shape)); row.appendChild(field("Seats", seats));
+
+    var actions = [];
+    if (!isNew) actions.push({ label: "Delete table", danger: true, left: true, run: function () { askDeleteTable(table); return false; } });
+    actions.push({ label: "Cancel" });
+    actions.push({ label: isNew ? "Add table" : "Save", primary: true, run: function () {
+      if (!guard()) return;
+      var nv = name.value.trim().replace(/\s+/g, " ") || t.name;
+      if (state.tables.some(function (x) { return x.id !== t.id && norm(x.name) === norm(nv); })) {
+        warn.textContent = "Another table already has that name."; warn.hidden = false;
+        return false;
+      }
+      var n = parseInt(seats.value, 10);
+      if (!(n >= MIN_SEATS)) n = defaultCap();
+      n = Math.min(MAX_SEATS, n);
+      var sv = shape.value;
+      if (isNew) {
+        checkpoint();
+        var p = freeSpot();
+        var nt = { id: uid("t"), name: nv, shape: sv, cap: n, seats: [], x: p.x, y: p.y, rotation: 0, order: nextOrder(state.tables) };
+        resizeSeats(nt);
+        state.tables.push(nt);
+        commit();
+        scrollToTable(nt);
+        return;
+      }
+      var cur = tableById(table.id);
+      if (!cur) return;
+      var overflow = cur.seats.slice(n).filter(function (s) { return s && guestById(s); }).length;
+      if (overflow && !confirmedShrink) {
+        warn.textContent = overflow + " guest" + (overflow > 1 ? "s" : "") + " in the removed seats will go back to the unseated list. Click Save again to confirm.";
+        warn.hidden = false; confirmedShrink = true;
+        return false;
+      }
+      checkpoint();
+      cur.name = nv.slice(0, 80); cur.shape = sv; cur.cap = n;
+      if (!isLong(cur)) cur.rotation = 0;
+      resizeSeats(cur);
+      commit();
+    } });
+    openDialog(isNew ? "New table" : "Table settings", [field("Table name", name), row, warn], actions);
+  }
+  function askDeleteTable(table) {
+    var occupied = table.seats.filter(function (s) { return s && guestById(s); }).length;
+    confirmBox("Delete table?",
+      'Delete "' + table.name + '"?' + (occupied ? " Its " + occupied + " guest(s) go back to the unseated list." : ""),
+      "Delete", function () { deleteTable(table); });
+  }
+  function freeName() {
+    var taken = state.tables.map(function (t) { return norm(t.name); }), n = state.tables.length + 1;
+    while (taken.indexOf("table " + n) !== -1) n++;
+    return "Table " + n;
+  }
+  // First grid slot whose spot isn't already covered by a table.
+  function freeSpot() {
+    for (var i = 0; i < 200; i++) {
+      var p = gridPos(i), clash = false;
+      for (var j = 0; j < state.tables.length; j++) {
+        var t = state.tables[j], d = dims(t);
+        if (p.x < t.x + d.w && p.x + 240 > t.x && p.y < t.y + d.h && p.y + 240 > t.y) { clash = true; break; }
+      }
+      if (!clash) return p;
+    }
+    return gridPos(state.tables.length);
+  }
+
+  // ---------- Seating list ----------
+  function showList() {
+    var tabs = el("div", { "class": "tabs" });
+    var bT = el("button", { "class": "on" }, "By table"), bA = el("button", null, "A–Z (for escort cards)");
+    tabs.appendChild(bT); tabs.appendChild(bA);
+    var pane = el("div");
+    function byTable() {
+      pane.innerHTML = "";
+      var cols = el("div", { "class": "list-cols" });
+      state.tables.forEach(function (t) {
+        var sec = el("section");
+        var h = el("h4", null, t.name + " ");
+        var n = t.seats.filter(function (s) { return s && guestById(s); }).length;
+        h.appendChild(el("small", null, n + "/" + capOf(t)));
+        sec.appendChild(h);
+        var ol = el("ol");
+        t.seats.forEach(function (s) {
+          var g = s && guestById(s);
+          var li = el("li", g ? null : { "class": "empty" }, g ? g.name : "empty");
+          ol.appendChild(li);
+        });
+        sec.appendChild(ol);
+        cols.appendChild(sec);
+      });
+      var seated = seatedIds();
+      var un = state.guests.filter(function (g) { return !seated[g.id]; });
+      if (un.length) {
+        var sec = el("section");
+        sec.appendChild(el("h4", null, "Unseated "));
+        sec.lastChild.appendChild(el("small", null, String(un.length)));
+        var ul = el("ol");
+        un.forEach(function (g) { ul.appendChild(el("li", null, g.name)); });
+        sec.appendChild(ul);
+        cols.appendChild(sec);
+      }
+      pane.appendChild(cols);
+    }
+    function alpha() {
+      pane.innerHTML = "";
+      var tb = el("table", { "class": "alpha" });
+      sortedGuests().forEach(function (g) {
+        var loc = findSeatOf(g.id);
+        var tr = el("tr");
+        tr.appendChild(el("td", null, g.name));
+        tr.appendChild(el("td", null, loc ? loc.table.name + " · seat " + (loc.index + 1) : "not seated"));
+        tb.appendChild(tr);
+      });
+      pane.appendChild(tb);
+    }
+    bT.addEventListener("click", function () { bT.className = "on"; bA.className = ""; byTable(); });
+    bA.addEventListener("click", function () { bA.className = "on"; bT.className = ""; alpha(); });
+    byTable();
+    openDialog("Seating list", [tabs, pane], [
+      { label: "Copy as text", left: true, run: function () { copyText(listText(bA.className === "on")); return false; } },
+      { label: "Close", primary: true }
+    ], true);
+  }
+  function sortedGuests() { return state.guests.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }); }
+  function listText(alphaMode) {
+    if (alphaMode) {
+      return sortedGuests().map(function (g) {
+        var loc = findSeatOf(g.id);
+        return g.name + " — " + (loc ? loc.table.name : "not seated");
+      }).join("\n");
+    }
+    var out = state.tables.map(function (t) {
+      var names = t.seats.map(function (s) { var g = s && guestById(s); return g ? g.name : null; }).filter(Boolean);
+      return t.name + " (" + names.length + "/" + capOf(t) + ")\n" + names.map(function (n, i) { return "  " + (i + 1) + ". " + n; }).join("\n");
+    });
+    var seated = seatedIds();
+    var un = state.guests.filter(function (g) { return !seated[g.id]; });
+    if (un.length) out.push("Unseated (" + un.length + ")\n" + un.map(function (g) { return "  - " + g.name; }).join("\n"));
+    return out.join("\n\n");
+  }
+  function copyText(text) {
+    var done = function () { toast("Copied to clipboard."); };
+    var fallback = function () {
+      var ta = el("textarea", { rows: "12", readonly: "readonly" });
+      ta.value = text;
+      openDialog("Copy this text", [el("p", null, "Your browser blocked copying. Select all below and copy it."), ta], [{ label: "Close", primary: true }], true);
+      setTimeout(function () { ta.focus(); ta.select(); }, 0);
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    } catch (e) { fallback(); }
+  }
+
+  // ---------- Rendering ----------
+  var pool = document.getElementById("pool");
+  var canvas = document.getElementById("canvas");
+  var world = document.getElementById("world");
+  var searchInput = document.getElementById("searchInput");
+  var canvasSearchInput = document.getElementById("canvasSearch");
+  var findHint = document.getElementById("findHint");
+  var zoomLabel = document.getElementById("zoomLabel");
+  var zoom = 1;
+  try { var zs = parseFloat(localStorage.getItem(ZOOM_KEY)); if (zs) zoom = zs; } catch (e) {}
+
+  function render() {
+    renderStats();
+    renderGroups();
+    renderPool();
+    renderTables();
+    renderSelection();
+    renderUndo();
+    renderSync();
+    document.getElementById("addTableBtn").disabled = !canEdit();
+    document.getElementById("addNamesBtn").disabled = !canEdit();
+    document.getElementById("refreshBtn").disabled = !canEdit();
+  }
+  function renderStats() {
+    var seated = Object.keys(seatedIds()).length;
+    document.getElementById("statTotal").textContent = state.guests.length;
+    document.getElementById("statSeated").textContent = seated;
+    document.getElementById("statUnseated").textContent = state.guests.length - seated;
+    document.getElementById("statConfirmed").textContent = state.guests.filter(function (g) { return g.confirmed; }).length;
+    document.getElementById("statTables").textContent = state.tables.length;
+  }
+  function renderGroups() {
+    var names = groupNames();
+    var box = document.getElementById("groups");
+    box.innerHTML = "";
+    if (!names.length) { groupFilter = null; return; }
+    if (groupFilter && names.indexOf(groupFilter) === -1) groupFilter = null;
+    var seated = seatedIds();
+    var counts = { __all: 0, __none: 0 };
+    state.guests.forEach(function (g) {
+      if (seated[g.id]) return;
+      counts.__all++;
+      if (g.group) counts[g.group] = (counts[g.group] || 0) + 1; else counts.__none++;
+    });
+    function pill(label, value, color, n) {
+      var b = document.createElement("button");
+      b.className = "gpill" + (groupFilter === value ? " on" : "");
+      if (color) { var i = document.createElement("i"); i.style.background = color; b.appendChild(i); }
+      b.appendChild(document.createTextNode(label + " " + n));
+      b.setAttribute("aria-pressed", groupFilter === value ? "true" : "false");
+      b.addEventListener("click", function () { groupFilter = (groupFilter === value || value === null) ? null : value; renderGroups(); renderPool(); });
+      box.appendChild(b);
+    }
+    pill("All", null, null, counts.__all);
+    names.forEach(function (n) { pill(n, n, groupColor(n), counts[n] || 0); });
+    if (counts.__none) pill("No group", "", null, counts.__none);
+  }
+  function renderPool() {
+    renderUnseated();
+    renderMaybe();
+  }
+  // People who aren't on the guest list yet: shown for planning, but they can't be seated.
+  function renderMaybe() {
+    if (!server || groupFilter !== null) return;
+    var invited = state.guests.map(function (g) { return norm(g.sheetName); });
+    var q = norm(searchInput.value);
+    var names = server.maybe.filter(function (n) { return invited.indexOf(norm(n)) === -1 && norm(n).indexOf(q) !== -1; });
+    if (!names.length) return;
+    pool.appendChild(el("h3", { "class": "maybe-title" }, "Not yet added to invitation (" + names.length + ")"));
+    names.forEach(function (n) {
+      var chip = el("div", { "class": "chip maybe" });
+      chip.appendChild(el("span", { "class": "name", title: n }, n));
+      var add = el("button", { "class": "ib wide", "aria-label": "Add " + n + " to the guest list" }, "Add");
+      add.disabled = !canEdit();
+      add.addEventListener("click", function () { if (guard()) editGuest(null, n); });
+      chip.appendChild(add);
+      var del = el("button", { "class": "ib", title: "Remove from this list", "aria-label": "Remove " + n + " from this list" }, "✕");
+      del.disabled = !canEdit();
+      del.addEventListener("click", function () {
+        confirmBox("Remove name?", 'Remove "' + n + '" from the not yet invited list?', "Remove", function () { guestAction("removeMaybe", { name: n }, "Removed " + n + "."); });
+      });
+      chip.appendChild(del);
+      pool.appendChild(chip);
+    });
+  }
+  function renderUnseated() {
+    var seated = seatedIds();
+    var q = (searchInput.value || "").trim().toLowerCase();
+    pool.innerHTML = "";
+    var unseated = state.guests.filter(function (g) { return !seated[g.id]; });
+    var shown = unseated.filter(function (g) {
+      if (groupFilter !== null && (g.group || "") !== groupFilter) return false;
+      if (!q) return true;
+      return (g.name + " " + (g.group || "") + " " + (g.note || "")).toLowerCase().indexOf(q) !== -1;
+    });
+    if (!state.guests.length) { pool.appendChild(el("div", { "class": "pool-empty" }, "No guests in the sheet yet.")); return; }
+    if (!unseated.length) { pool.appendChild(el("div", { "class": "pool-empty" }, "Everyone is seated.")); return; }
+    if (!shown.length) { pool.appendChild(el("div", { "class": "pool-empty" }, "No matching unseated guests.")); return; }
+    shown.forEach(function (g) {
+      var chip = document.createElement("div");
+      chip.className = "chip" + (selectedId === g.id ? " selected" : "") + (g.declined ? " declined" : "") + (g.confirmed ? " confirmed" : "");
+      chip.draggable = canEdit();
+      chip.tabIndex = 0;
+      chip.setAttribute("role", "button");
+      chip.title = g.note ? g.name + " — " + g.note : g.name;
+      var dot = el("span", { "class": "dot" });
+      if (g.group) dot.style.background = groupColor(g.group);
+      chip.appendChild(dot);
+      chip.appendChild(el("span", { "class": "name" }, g.name));
+      if (g.note) chip.appendChild(el("span", { "class": "note-mark", title: g.note }, g.note));
+      var edit = el("button", { "class": "ib", title: "Details", "aria-label": "Details for " + g.name }, "✎");
+      edit.addEventListener("click", function (e) { e.stopPropagation(); editGuest(g.id); });
+      chip.appendChild(edit);
+      if (canEdit()) {
+        var del = el("button", { "class": "ib", title: "Remove guest", "aria-label": "Remove " + g.name }, "✕");
+        del.addEventListener("click", function (e) {
+          e.stopPropagation();
+          confirmBox("Remove guest?", 'Remove "' + g.name + '" from the guest list? This also clears their RSVP in the sheet.', "Remove", function () { removeGuest(g); });
+        });
+        chip.appendChild(del);
+      }
+      chip.addEventListener("click", function () { toggleSelect(g.id); });
+      chip.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSelect(g.id); } });
+      chip.addEventListener("dragstart", function (e) { onDragStart(e, g.id, chip); });
+      chip.addEventListener("dragend", function () { chip.classList.remove("dragging"); });
+      pool.appendChild(chip);
+    });
+  }
+
+  function toggleSelect(id) {
+    if (!canEdit()) { editGuest(id); return; }
+    selectedId = selectedId === id ? null : id;
+    renderPool(); renderSelection();
+    if (selectedId) markSelectedSeat();
+  }
+  function renderSelection() {
+    var bar = document.getElementById("selBar");
+    var g = selectedId && guestById(selectedId);
+    if (!g) { selectedId = null; bar.hidden = true; world.classList.remove("targeting"); return; }
+    bar.hidden = false;
+    world.classList.add("targeting");
+    document.getElementById("selName").textContent = g.name;
+    var loc = findSeatOf(g.id);
+    document.getElementById("selHint").textContent = loc
+      ? "at " + loc.table.name + " — tap another seat to move or swap"
+      : "— tap an empty seat to place";
+    document.getElementById("selUnseat").hidden = !loc;
+    markSelectedSeat();
+  }
+  function markSelectedSeat() {
+    var prev = world.querySelectorAll(".seat.selected");
+    for (var i = 0; i < prev.length; i++) prev[i].classList.remove("selected");
+    var loc = selectedId && findSeatOf(selectedId);
+    if (!loc) return;
+    var s = world.querySelector('.seat[data-table-id="' + cssEsc(loc.table.id) + '"][data-seat-index="' + loc.index + '"]');
+    if (s) s.classList.add("selected");
+  }
+  function cssEsc(s) { return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/["\\]/g, "\\$&"); }
+
+  function renderTables() {
+    world.innerHTML = "";
+    var oldEmpty = canvas.querySelector(".canvas-empty");
+    if (oldEmpty) oldEmpty.remove();
+    if (!state.tables.length) {
+      var d = el("div", { "class": "canvas-empty" });
+      d.appendChild(el("p", null, "No tables yet."));
+      d.appendChild(el("p", null, "Click Add table to create your first one."));
+      canvas.appendChild(d);
+      return;
+    }
+    state.tables.forEach(function (t) { world.appendChild(buildTable(t)); });
+    applyCanvasSearch(false);
+  }
+
+  var suppressTableClick = false;
+  function enableTableDrag(wrap, surface, table) {
+    surface.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0 || !canEdit()) return;
+      if (e.target.closest(".tmenu")) return;
+      suppressTableClick = false;
+      var startX = e.clientX, startY = e.clientY, origX = table.x, origY = table.y, moved = false;
+      beginBusy();
+      try { surface.setPointerCapture(e.pointerId); } catch (err) {}
+      function move(ev) {
+        var dx = ev.clientX - startX, dy = ev.clientY - startY;
+        if (!moved && Math.abs(dx) + Math.abs(dy) > 4) { moved = true; checkpoint(); wrap.classList.add("moving"); }
+        if (!moved) return;
+        ev.preventDefault();
+        table.x = Math.max(0, origX + dx / zoom);
+        table.y = Math.max(0, origY + dy / zoom);
+        wrap.style.left = table.x + "px";
+        wrap.style.top = table.y + "px";
+      }
+      function up() {
+        try { surface.releasePointerCapture(e.pointerId); } catch (err) {}
+        surface.removeEventListener("pointermove", move);
+        surface.removeEventListener("pointerup", up);
+        surface.removeEventListener("pointercancel", up);
+        wrap.classList.remove("moving");
+        if (moved) { suppressTableClick = true; save(); setTimeout(function () { suppressTableClick = false; }, 0); }
+        endBusy();
+      }
+      surface.addEventListener("pointermove", move);
+      surface.addEventListener("pointerup", up);
+      surface.addEventListener("pointercancel", up);
+    });
+  }
+  function enableTableRotate(wrap, handle, table) {
+    handle.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0 || !canEdit()) return;
+      e.stopPropagation();
+      beginBusy();
+      checkpoint();
+      var textEls = wrap.querySelectorAll(".tcontent, .sname, .snum");
+      var startRotation = table.rotation || 0;
+      var rect = wrap.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+      var startAngle = Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI;
+      var live = startRotation;
+      handle.classList.add("rotating");
+      try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+      function move(ev) {
+        var angle = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI;
+        live = startRotation + (angle - startAngle);
+        if (ev.shiftKey) live = Math.round(live / 15) * 15;
+        wrap.style.transform = "rotate(" + live + "deg)";
+        textEls.forEach(function (n) { n.style.transform = "rotate(" + (-live) + "deg)"; });
+      }
+      function up() {
+        try { handle.releasePointerCapture(e.pointerId); } catch (err) {}
+        handle.removeEventListener("pointermove", move);
+        handle.removeEventListener("pointerup", up);
+        handle.removeEventListener("pointercancel", up);
+        handle.classList.remove("rotating");
+        table.rotation = Math.round(((live % 360) + 360) % 360);
+        save(); render();
+        endBusy();
+      }
+      handle.addEventListener("pointermove", move);
+      handle.addEventListener("pointerup", up);
+      handle.addEventListener("pointercancel", up);
+    });
+  }
+
+  function buildTable(table) {
+    var long = isLong(table), cap = capOf(table), d = dims(table);
+    var wrap = el("div", { "class": "table" + (long ? " long" : "") });
+    wrap.style.left = table.x + "px"; wrap.style.top = table.y + "px";
+    wrap.style.width = d.w + "px"; wrap.style.height = d.h + "px";
+    wrap.dataset.tableId = table.id;
+    if (long && table.rotation) wrap.style.transform = "rotate(" + table.rotation + "deg)";
+    var rot = long ? (table.rotation || 0) : 0;
+
+    var count = table.seats.filter(function (s) { return s && guestById(s); }).length;
+    var surface = el("div", { "class": "surface", title: canEdit() ? "Drag to move this table" : table.name });
+    enableTableDrag(wrap, surface, table);
+    var nameEl = el("div", { "class": "tname", title: "Table settings" }, table.name);
+    nameEl.addEventListener("click", function () { if (!suppressTableClick && canEdit()) editTable(table); });
+    var countEl = el("div", { "class": "tcount" + (count >= cap ? " full" : "") }, count + " / " + cap + " seats");
+    var yes = table.seats.filter(function (s) { var x = s && guestById(s); return x && x.confirmed; }).length;
+
+    var content = el("div", { "class": "tcontent" });
+    if (rot) content.style.transform = "rotate(" + (-rot) + "deg)";
+    if (canEdit()) {
+      var menu = el("div", { "class": "tmenu" });
+      var eb = el("button", null, "Edit"); eb.addEventListener("click", function () { editTable(table); });
+      var db_ = el("button", null, "Delete"); db_.addEventListener("click", function () { askDeleteTable(table); });
+      menu.appendChild(eb); menu.appendChild(db_);
+      content.appendChild(menu);
+    }
+    content.appendChild(nameEl);
+    content.appendChild(countEl);
+    if (long) countEl.textContent += " · " + yes + " confirmed"; // no room for another line
+    else content.appendChild(el("div", { "class": "tcount" }, yes + " confirmed"));
+    surface.appendChild(content);
+    wrap.appendChild(surface);
+
+    if (long) {
+      if (canEdit()) {
+        var handle = el("div", { "class": "rotate-handle", title: "Drag to rotate (hold Shift to snap)" }, "⟳");
+        enableTableRotate(wrap, handle, table);
+        wrap.appendChild(handle);
+      }
+      var pad = 55, usable = d.w - pad * 2;
+      for (var i = 0; i < cap; i++) {
+        var x = cap > 1 ? pad + (usable / (cap - 1)) * i : d.w / 2;
+        wrap.appendChild(buildSeat(table, i, x, -6, rot));
+      }
+    } else {
+      var center = d.w / 2, radius = d.w / 2 + 4;
+      for (var j = 0; j < cap; j++) {
+        var a = (Math.PI * 2 * j / cap) - Math.PI / 2;
+        wrap.appendChild(buildSeat(table, j, center + radius * Math.cos(a), center + radius * Math.sin(a), 0));
+      }
+    }
+    return wrap;
+  }
+
+  function buildSeat(table, index, x, y, rot) {
+    var seat = el("div", { "class": "seat" });
+    seat.style.left = x + "px"; seat.style.top = y + "px";
+    seat.dataset.tableId = table.id;
+    seat.dataset.seatIndex = index;
+    var counter = rot ? "rotate(" + (-rot) + "deg)" : "";
+    var guestId = table.seats[index];
+    var g = guestId && guestById(guestId);
+    if (g) {
+      seat.classList.add("occupied");
+      if (g.declined) seat.classList.add("declined");
+      if (g.confirmed) {
+        seat.classList.add("confirmed");
+        var mark = el("span", { "class": "smark", "aria-hidden": "true" }, "✓");
+        mark.style.transform = counter;
+        seat.appendChild(mark);
+      }
+      seat.draggable = canEdit();
+      if (g.group) seat.style.borderColor = groupColor(g.group);
+      var nm = el("span", { "class": "sname" }, g.name);
+      nm.style.transform = counter;
+      seat.appendChild(nm);
+      seat.title = g.name + (g.group ? " · " + g.group : "") + "\n" + (g.note || "Waiting for RSVP");
+      if (canEdit()) {
+        var sdel = el("button", { "class": "sdel", title: "Back to unseated", "aria-label": "Unseat " + g.name }, "✕");
+        sdel.addEventListener("click", function (e) { e.stopPropagation(); unseat(g.id); });
+        seat.appendChild(sdel);
+      }
+      seat.addEventListener("dragstart", function (e) { onDragStart(e, g.id, seat); });
+      seat.addEventListener("dragend", function () { seat.classList.remove("dragging"); });
+    } else {
+      var num = el("span", { "class": "snum" }, String(index + 1));
+      num.style.transform = counter;
+      seat.appendChild(num);
+    }
+
+    // Tap-to-seat: with a guest selected, tapping a seat places (or swaps) them.
+    seat.addEventListener("click", function () {
+      if (selectedId) {
+        if (g && g.id === selectedId) { selectedId = null; renderPool(); renderSelection(); return; }
+        if (tryPlace(selectedId, table, index, seat)) { selectedId = null; renderPool(); renderSelection(); }
+        return;
+      }
+      if (g) {
+        if (canEdit()) { selectedId = g.id; renderPool(); renderSelection(); }
+        else editGuest(g.id);
+      }
+    });
+    seat.addEventListener("dragover", function (e) {
+      if (!dragGuestId) return;
+      e.preventDefault();
+      seat.classList.add("dragover");
+    });
+    seat.addEventListener("dragleave", function () { seat.classList.remove("dragover"); });
+    seat.addEventListener("drop", function (e) {
+      e.preventDefault();
+      seat.classList.remove("dragover");
+      if (!dragGuestId) return;
+      var t = tableById(table.id);
+      if (t) tryPlace(dragGuestId, t, index, seat);
+      endDrag();
+    });
+    return seat;
+  }
+
+  // ---------- Guest drag (HTML5 DnD) ----------
+  var dragGuestId = null;
+  function onDragStart(e, guestId, node) {
+    if (!canEdit()) { e.preventDefault(); return; }
+    dragGuestId = guestId;
+    beginBusy();
+    e.dataTransfer.effectAllowed = "move";
+    try { e.dataTransfer.setData("text/plain", guestId); } catch (err) {}
+    setTimeout(function () { node.classList.add("dragging"); }, 0);
+    // Listen on the item itself: once dropped it is redrawn, and the page no longer hears its dragend.
+    node.addEventListener("dragend", endDrag, { once: true });
+  }
+  function endDrag() {
+    if (dragGuestId) { dragGuestId = null; endBusy(); }
+  }
+  pool.addEventListener("dragover", function (e) { if (!dragGuestId) return; e.preventDefault(); pool.classList.add("dragover"); });
+  pool.addEventListener("dragleave", function () { pool.classList.remove("dragover"); });
+  pool.addEventListener("drop", function (e) {
+    e.preventDefault();
+    pool.classList.remove("dragover");
+    if (dragGuestId) unseat(dragGuestId);
+    endDrag();
+  });
+
+  // ---------- Helpers ----------
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+
+  // ---------- Zoom ----------
+  function clampZoom(z) { return Math.min(2, Math.max(0.25, z)); }
+  function setZoomLabel() { zoomLabel.textContent = Math.round(zoom * 100) + "%"; }
+  function applyZoom(next, ax0, ay0) {
+    next = clampZoom(Math.round(next * 100) / 100);
+    if (next === zoom) return;
+    var rect = canvas.getBoundingClientRect();
+    var ax = ax0 == null ? rect.width / 2 : ax0 - rect.left;
+    var ay = ay0 == null ? rect.height / 2 : ay0 - rect.top;
+    var cx = (canvas.scrollLeft + ax) / zoom, cy = (canvas.scrollTop + ay) / zoom;
+    zoom = next;
+    world.style.zoom = zoom;
+    canvas.scrollLeft = cx * zoom - ax;
+    canvas.scrollTop = cy * zoom - ay;
+    setZoomLabel();
+    try { localStorage.setItem(ZOOM_KEY, String(zoom)); } catch (e) {}
+  }
+  function fitAll() {
+    if (!state.tables.length) { applyZoom(1); return; }
+    var maxX = 0, maxY = 0, minX = Infinity, minY = Infinity;
+    state.tables.forEach(function (t) {
+      var d = dims(t);
+      minX = Math.min(minX, t.x - 40); minY = Math.min(minY, t.y - 40);
+      maxX = Math.max(maxX, t.x + d.w + 40); maxY = Math.max(maxY, t.y + d.h + 40);
+    });
+    var pad = parseFloat(getComputedStyle(canvas).paddingLeft) * 2;
+    var z = Math.min((canvas.clientWidth - pad) / (maxX - minX), (canvas.clientHeight - pad) / (maxY - minY));
+    zoom = clampZoom(Math.floor(z * 100) / 100);
+    world.style.zoom = zoom;
+    setZoomLabel();
+    canvas.scrollLeft = Math.max(0, minX) * zoom;
+    canvas.scrollTop = Math.max(0, minY) * zoom;
+    try { localStorage.setItem(ZOOM_KEY, String(zoom)); } catch (e) {}
+  }
+  function scrollToTable(t) {
+    var n = world.querySelector('.table[data-table-id="' + cssEsc(t.id) + '"]');
+    if (n) n.scrollIntoView({ block: "center", inline: "center" });
+  }
+
+  // ---------- Find on plan ----------
+  function applyCanvasSearch(scroll) {
+    var prev = world.querySelectorAll(".seat.found, .table.found");
+    for (var i = 0; i < prev.length; i++) prev[i].classList.remove("found");
+    var q = (canvasSearchInput.value || "").trim().toLowerCase();
+    if (!q) { findHint.textContent = ""; findHint.className = "find-hint"; return; }
+    var matches = state.guests.filter(function (g) { return g.name.toLowerCase().indexOf(q) !== -1; });
+    var tableHits = state.tables.filter(function (t) { return t.name.toLowerCase().indexOf(q) !== -1; });
+    if (!matches.length && !tableHits.length) { findHint.textContent = "Nothing found"; findHint.className = "find-hint miss"; return; }
+    var seated = 0, notSeated = 0, first = null;
+    matches.forEach(function (g) {
+      var loc = findSeatOf(g.id);
+      if (!loc) { notSeated++; return; }
+      seated++;
+      var s = world.querySelector('.seat[data-table-id="' + cssEsc(loc.table.id) + '"][data-seat-index="' + loc.index + '"]');
+      if (s) { s.classList.add("found"); var tw = s.closest(".table"); if (tw) tw.classList.add("found"); if (!first) first = s; }
+    });
+    tableHits.forEach(function (t) {
+      var n = world.querySelector('.table[data-table-id="' + cssEsc(t.id) + '"]');
+      if (n) { n.classList.add("found"); if (!first) first = n; }
+    });
+    var parts = [];
+    if (seated) parts.push(seated + " seated");
+    if (notSeated) parts.push(notSeated + " not seated yet");
+    if (tableHits.length) parts.push(tableHits.length + " table" + (tableHits.length > 1 ? "s" : ""));
+    findHint.textContent = parts.join(" · ");
+    findHint.className = "find-hint " + (first ? "found" : "miss");
+    if (scroll !== false && first) first.scrollIntoView({ block: "center", inline: "center" });
+  }
+
+  // ---------- Wire up ----------
+  var nameInput = document.getElementById("nameInput");
+  function startAdd() { if (guard()) editGuest(null, nameInput.value.trim()); }
+  document.getElementById("addNamesBtn").addEventListener("click", startAdd);
+  nameInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); startAdd(); } });
+  searchInput.addEventListener("input", renderPool);
+  canvasSearchInput.addEventListener("input", function () { applyCanvasSearch(true); });
+  document.getElementById("zoomIn").addEventListener("click", function () { applyZoom(zoom + 0.15); });
+  document.getElementById("zoomOut").addEventListener("click", function () { applyZoom(zoom - 0.15); });
+  document.getElementById("zoomFit").addEventListener("click", fitAll);
+  document.getElementById("undoBtn").addEventListener("click", undo);
+  document.getElementById("redoBtn").addEventListener("click", redo);
+  document.getElementById("listBtn").addEventListener("click", showList);
+  document.getElementById("addTableBtn").addEventListener("click", function () { if (guard()) editTable(null); });
+  document.getElementById("refreshBtn").addEventListener("click", function () {
+    if (!guard()) return;
+    flush().then(function () { return reload("This is the latest from the sheet."); }, function () { toast("Could not reach the sheet. Still trying to save your changes."); });
+  });
+  document.getElementById("selCancel").addEventListener("click", function () { selectedId = null; renderPool(); renderSelection(); });
+  document.getElementById("selEdit").addEventListener("click", function () { if (selectedId) editGuest(selectedId); });
+  document.getElementById("selUnseat").addEventListener("click", function () {
+    if (selectedId) { var id = selectedId; selectedId = null; unseat(id); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!modal.hidden) return;
+    var tag = (e.target.tagName || "").toLowerCase();
+    var typing = tag === "input" || tag === "textarea" || tag === "select";
+    if (e.key === "Escape" && selectedId) { selectedId = null; renderPool(); renderSelection(); return; }
+    if (typing || !(e.ctrlKey || e.metaKey)) return;
+    var k = e.key.toLowerCase();
+    if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
+    else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
+  });
+  canvas.addEventListener("wheel", function (e) {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    applyZoom(zoom * (e.deltaY < 0 ? 1.1 : 0.9), e.clientX, e.clientY);
+  }, { passive: false });
+
+  // Pan by dragging empty canvas; two-finger pinch zooms (touch only).
+  var panning = false, panX0 = 0, panY0 = 0, panSL = 0, panST = 0;
+  var activeTouches = {}, pinch = null;
+  function touchDist(ids) { var a = activeTouches[ids[0]], b = activeTouches[ids[1]]; return Math.hypot(a.x - b.x, a.y - b.y); }
+  function touchMid(ids) { var a = activeTouches[ids[0]], b = activeTouches[ids[1]]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+  canvas.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "touch") {
+      activeTouches[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ids = Object.keys(activeTouches);
+      if (ids.length === 2) { endPan(e); pinch = { startDist: touchDist(ids), startZoom: zoom }; return; }
+      if (ids.length > 2) return;
+    }
+    if (e.button !== 0 || pinch) return;
+    if (e.target !== canvas && e.target !== world) return;
+    panning = true;
+    panX0 = e.clientX; panY0 = e.clientY; panSL = canvas.scrollLeft; panST = canvas.scrollTop;
+    canvas.classList.add("panning");
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch" && activeTouches[e.pointerId]) {
+      activeTouches[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ids = Object.keys(activeTouches);
+      if (ids.length === 2 && pinch) { var mid = touchMid(ids); applyZoom(pinch.startZoom * (touchDist(ids) / pinch.startDist), mid.x, mid.y); return; }
+    }
+    if (!panning) return;
+    canvas.scrollLeft = panSL - (e.clientX - panX0);
+    canvas.scrollTop = panST - (e.clientY - panY0);
+  });
+  function endPan(e) {
+    if (!panning) return;
+    panning = false;
+    canvas.classList.remove("panning");
+    try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+  }
+  function endTouch(e) {
+    if (e.pointerType === "touch") { delete activeTouches[e.pointerId]; if (Object.keys(activeTouches).length < 2) pinch = null; }
+    endPan(e);
+  }
+  canvas.addEventListener("pointerup", endTouch);
+  canvas.addEventListener("pointercancel", endTouch);
+
+  // ---------- Start ----------
+  zoom = clampZoom(zoom);
+  world.style.zoom = zoom;
+  setZoomLabel();
+  render();
+
+  var loginForm = document.getElementById("loginForm");
+  loginForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var button = document.getElementById("loginBtn"), error = document.getElementById("loginError");
+    error.textContent = "";
+    button.disabled = true;
+    auth.signInWithEmailAndPassword(document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value)
+      .catch(function (err) { error.textContent = err.message; })
+      .then(function () { button.disabled = false; });
+  });
+  document.getElementById("logoutBtn").addEventListener("click", function () {
+    if (mode !== "ready") { auth.signOut(); return; }
+    flush().then(function () { auth.signOut(); }, function () { toast("Your last changes aren't saved yet. Please try again in a moment."); });
+  });
+  function load() {
+    showVeil("Loading your seating plan…", "Reading the guest list from the sheet.");
+    reload();
+  }
+  document.getElementById("veilRetry").addEventListener("click", load);
+  auth.onAuthStateChanged(function (user) {
+    session++;
+    clearTimeout(timer);
+    mode = "loading";
+    state = { guests: [], tables: [] };
+    server = null; pendingAnswer = null; current = null;
+    dirty = sending = failing = locked = false;
+    undoStack = []; redoStack = []; selectedId = null;
+    document.getElementById("loginPassword").value = "";
+    loginForm.hidden = !!user;
+    document.getElementById("logoutBtn").hidden = !user;
+    closeDialog();
+    render();
+    if (user) load(); else showVeil("Seating plan", "Please log in to see it.");
+  });
+})();
+</script>
+</body>
+</html>

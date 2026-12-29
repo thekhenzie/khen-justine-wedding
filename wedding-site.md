@@ -28,7 +28,7 @@ Single self-contained file: **`index.html`** (HTML + CSS + JS inline, no build s
 9. **Attire** (`#attire`) — dress code + color swatches
 10. **Gallery** (`#gallery`) — rotating coverflow-style carousel (dark navy background, matches Entourage/Sponsors theme) — center photo large, prev/next photos peek on either side with a 3D tilt, arrow buttons + click-side-photo-to-jump + touch swipe + autoplay every 4.5s
 11. **Messages** (`#messages`) — guestbook form (Firebase-backed) + live message wall
-12. **RSVP** (`#rsvp`) — guest-registry lookup: type your invitation name, toggle each invited seat's attendance individually (Firebase-backed; invitations managed via `admin.html`)
+12. **RSVP** (`#rsvp`) — type your name or invitation name, then set each invited person's attendance (saved in the Google Sheet guest list)
 13. **Gifts** (`#gifts`) — gift guide note
 14. **FAQ** (`#faq`) — accordion
 15. Footer
@@ -52,54 +52,63 @@ Single self-contained file: **`index.html`** (HTML + CSS + JS inline, no build s
 - Gift Guide (`#gifts`) GCash + Bank Transfer cards are commented out in `index.html` (values were placeholders: "Juan Dela Cruz", "09XX XXX XXXX", "Bank Name", "0000-0000-0000") — uncomment the `.gift-grid` block and fill in real details when ready
 - Ceremony/Reception cards (`#details`) now have a photo banner at the top of each card (`.detail-card-photo`) — expects `assets/ceremony.jpg` and `assets/reception.jpg`; until those files exist the banners just show as a blank cream-colored strip
 - Attire & Motif (`#attire`) outfit-inspiration strip (`.inspo-strip`, 4 photos) is commented out in `index.html` — uncomment and fill in `assets/attire1.jpg` through `assets/attire4.jpg` when ready
-- FIREBASE_CONFIG is filled in with the real `khen-tine-wedding` project values; guestbook Firestore rules are published — RSVP rules still need to be added (see "Guestbook + RSVP backend" below) before RSVP submissions will succeed
+- Guestbook works through Firebase; RSVPs and the admin page work through the Google Sheet script (see "Guest list + RSVP" below)
 - Background music file not added yet — see "Background Music" below
 
 ## Locations
 - Ceremony QR/"Get Directions" links to the Google Maps place page for Diocesan Shrine and Parish of Nuestra Señora de los Desamparados
 - Reception QR/"Get Directions" links to the Google Maps place page for Water Nymph Resort - Events Venue
 
-## Guestbook + RSVP backend (Firebase Firestore)
-The "Leave us a Message" form (public wall), the RSVP guest-registry lookup, and the private `admin.html` invitation manager are all wired to Firebase Firestore (`index.html` and `admin.html`, near `FIREBASE_CONFIG`, using the `firebase-app-compat` / `firebase-firestore-compat` SDKs, plus `firebase-auth-compat` in `admin.html` only) — `messages` and `guests` collections respectively. Setup:
+## Guest list + RSVP (Google Sheet)
+The "Guest List" tab of the wedding Google Sheet is the one and only guest list. `index.html` (RSVP form), `admin.html` (guest list) and `seating.html` (seating plan) read and change it through a script attached to the sheet. The script's source is `apps-script/Code.gs`. The last two are private pages, not linked from the site, with one shared Firebase login.
 
-1. Go to https://console.firebase.google.com/ → **Add project** → give it any name (e.g. `khen-tine-wedding`) → finish the wizard (Google Analytics is optional, can skip).
-2. In the project, click the **`</>` (Web) icon** to register a web app → nickname it anything → **do not** check "set up Firebase Hosting" → Register app.
-3. Firebase shows a `firebaseConfig` object — copy those values into `FIREBASE_CONFIG` in **both** `index.html` and `admin.html` (replace all the `YOUR_...` placeholders).
-4. In the left sidebar go to **Build → Firestore Database** → **Create database** → start in **production mode** → pick a region close to you (e.g. `asia-southeast1`) → Enable.
-5. Go to the **Rules** tab of Firestore and replace the rules with:
-   ```
-   rules_version = '2';
-   service cloud.firestore {
-     match /databases/{database}/documents {
-       match /messages/{id} {
-         allow read: if true;
-         allow create: if request.resource.data.name is string
-                       && request.resource.data.name.size() < 80
-                       && request.resource.data.message is string
-                       && request.resource.data.message.size() < 500;
-         allow update, delete: if false;
-       }
-       match /guests/{id} {
-         allow get: if true;
-         allow list: if request.auth != null;
-         allow create, delete: if request.auth != null;
-         allow update: if request.auth != null
-           || (
-             request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['responses', 'respondedAt'])
-             && request.resource.data.responses.size() == resource.data.seatNames.size()
-             && request.resource.data.responses.size() <= 20
-           );
-       }
-     }
-   }
-   ```
-   `messages` stays publicly readable (it's the guestbook wall guests see). `guests` allows anyone to fetch **one** invitation by its exact document ID (`get`), but nobody can list/enumerate the whole collection unless logged in as the admin (`request.auth != null`) — so a guest looking up their own name can never see anyone else's. Guests can only update the `responses`/`respondedAt` fields of an invitation that already exists, and only with a `responses` array the same length as `seatNames`; only the logged-in admin can create, delete, or edit an invitation's `displayName`/`seatCount`/`seatNames`. Click **Publish**.
-6. In the left sidebar go to **Build → Authentication** → **Get started** → enable the **Email/Password** sign-in provider.
-7. Still in Authentication, go to the **Users** tab → **Add user** → enter your own email + a password. This is the one login `admin.html` uses.
-8. Open `admin.html` directly (it's not linked from the site nav), log in with the account from step 7, and add one document per invitation: the name as it'll be typed on the RSVP page, how many seats it covers, and each seat's name. Do this for every invitation before sharing links to guests.
-9. Commit the updated `FIREBASE_CONFIG` values and push — GitHub Pages will redeploy, and the guestbook, RSVP, and admin page will all start using real data.
-- Optional hardening later: add Firebase App Check, or a Cloud Function to moderate/rate-limit submissions.
+### Set up the script (once, by the sheet's owner)
+1. Open the sheet → **Extensions → Apps Script**. Delete whatever is in the editor, paste in all of `apps-script/Code.gs`, and save.
+2. Click the gear (**Project Settings**) → **Script Properties** → **Add script property**. Name: `ADMIN_EMAILS`. Value: the email used to log in to `admin.html` (several can be separated by commas). Only list emails that already have a login in Firebase → Authentication → Users.
+3. Back in the **Editor**, choose `setup` in the dropdown at the top and click **Run**. Google asks for permission. Because this is a personal script, it may warn that the app isn't verified: choose **Advanced → Go to (project name) → Allow**. The log should say "Ready. Found … guests."
+   This adds the "Invitation", "Name from RSVP" and "Seat" columns and the "Seating Layout" tab, and corrects the "Waiting Confirmation" total. It is safe to run again.
+4. **Deploy → New deployment** → gear → **Web app**. Execute as: **Me**. Who has access: **Anyone**. Click **Deploy** and copy the **Web app URL** (it ends in `/exec`).
+5. Paste that address into `GUEST_LIST_URL` in `index.html`, `admin.html` **and** `seating.html`.
+
+### Changing the script later
+Paste the new code in and save. If it adds columns or tabs, run `setup` again. Then **Deploy → Manage deployments → pencil → Version: New version → Deploy**. This keeps the same address. "New deployment" would make a different one.
+
+### Good to know
+- People with the same text in the "Invitation" column RSVP together. Blank means they have their own invitation.
+- Guests can find their invitation by its name or by any member's name. The main guest (the one the invitation is named after, or else the first person on it) replies for everyone; anyone else can only reply for themselves.
+- It's fine to add columns or rows, but don't rename the column headings or the tab: the script finds them by name.
+- Seating: "Table Number" holds the table's name and "Seat" the seat number. The tables themselves are in the "Seating Layout" tab. Best changed from `seating.html`.
+- Names under "Not Yet Invited" in the "Seating Layout" tab show on the seating plan but aren't guests until added.
+- New guests go in the first empty row after the last name. The list ends at the last row that has a value under "RSVP'd?".
+
+### Testing without the real sheet
+- `node tests/code-gs.test.js` checks the script against a fake sheet.
+- `node tests/dev-server.js` serves the pages with the fake sheet and a pretend login, at http://localhost:8123/admin.html
+
+## Guestbook (Firebase Firestore)
+The "Leave us a Message" form and message wall use the `messages` collection. The project settings are in `FIREBASE_CONFIG` in `index.html`, and again in `admin.html` for the login.
+
+Firestore → **Rules** (publish these once RSVPs run through the sheet):
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /messages/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.name is string
+                    && request.resource.data.name.size() < 80
+                    && request.resource.data.message is string
+                    && request.resource.data.message.size() < 500;
+      allow update, delete: if false;
+    }
+    // Invitations used to live here. They are in the Google Sheet now.
+    match /guests/{id} {
+      allow read, write: if false;
+    }
+  }
+}
+```
+Admin logins: Firebase → **Authentication → Users → Add user**, then add the same email to `ADMIN_EMAILS` in the script.
 
 ## Background Music
 - An `<audio id="bgm" loop>` element and a floating `#music-toggle` button (bottom-right, speaker icon) are wired up near the top of `<body>` and in the bottom `<script>` in `index.html`.

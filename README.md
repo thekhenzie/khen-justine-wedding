@@ -64,7 +64,7 @@ See [`wedding-site.md`](./wedding-site.md) for full project notes, including ent
 
 ## Notes
 
-- The Messages (guestbook) and RSVP forms both save to **Firebase Firestore** — see `wedding-site.md` for setup steps, config, and the security rules needed for each collection.
+- The Messages (guestbook) form saves to **Firebase Firestore**. RSVPs, `admin.html` and `seating.html` use the wedding Google Sheet through `apps-script/Code.gs`. See `wedding-site.md` for setup.
 - Photos are placeholder images and need to be swapped with real ones before launch.
 
 All rights reserved
