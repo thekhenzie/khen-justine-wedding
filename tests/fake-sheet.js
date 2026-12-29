@@ -91,6 +91,8 @@ function loadScript(sheet, opts) {
   opts = opts || {};
   var tokens = opts.tokens || { good: 'Owner@Example.com', stranger: 'stranger@example.com' };
   var props = { ADMIN_EMAILS: opts.adminEmails === undefined ? 'owner@example.com, second@example.com' : opts.adminEmails };
+  if (opts.notifyEmails) props.NOTIFY_EMAILS = opts.notifyEmails;
+  var mails = [];
   var other = new FakeSheet('Table Plan', 5, 5);
   var sheets = [other, sheet];
   var book = {
@@ -116,6 +118,12 @@ function loadScript(sheet, opts) {
         };
       }
     },
+    MailApp: {
+      sendEmail: function (to, subject, body) {
+        if (opts.mailFails) throw new Error('Service invoked too many times for one day: email.');
+        mails.push({ to: to, subject: subject, body: body });
+      }
+    },
     ContentService: {
       MimeType: { JSON: 'json', TEXT: 'text' },
       createTextOutput: function (t) { return { text: t, setMimeType: function () { return this; } }; }
@@ -129,6 +137,8 @@ function loadScript(sheet, opts) {
     post: function (body) { return JSON.parse(context.doPost({ postData: { contents: JSON.stringify(body) } }).text); },
     postRaw: function (text) { return JSON.parse(context.doPost({ postData: { contents: text } }).text); },
     setup: function () { context.setup(); },
+    testEmail: function () { context.testEmail(); },
+    mails: mails,
     log: log,
     tab: function (name) { return sheets.filter(function (s) { return s.getName() === name; })[0]; },
     other: other

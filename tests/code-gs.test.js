@@ -110,6 +110,43 @@ var tests = {
       responses: [{ name: 'Kit Mora', attending: true }, { name: 'Rhea Mora', attending: true }, { name: 'Leo Mora', attending: true }] }));
     assert.strictEqual(who('leo mora'), 'false,false,true');
   },
+  'an RSVP emails the couple, once per change': function () {
+    var t = start(), mails = t.script.mails;
+    var family = { action: 'respond', name: 'ana pena', guests: ['Ana Peña', 'Ben Peña'],
+      responses: [{ name: 'Ana Peña', attending: true }, { name: 'Benjamin Peña', attending: false }] };
+    okay(t.post(family));
+    assert.strictEqual(mails.length, 1);
+    assert.strictEqual(mails[0].to, 'owner@example.com,second@example.com');
+    assert.strictEqual(mails[0].subject, "💌 Ana Peña RSVP'd: 1 coming, 1 not coming");
+    assert(mails[0].body.indexOf('✅ Ana Peña is coming\n❌ Benjamin Peña (on your list as Ben Peña) is not coming\n') === 0, mails[0].body);
+    assert(mails[0].body.indexOf('So far: 2 coming, 1 not coming, 3 still to reply.') > 0, mails[0].body);
+    okay(t.post(family)); // sent twice, nothing new
+    assert.strictEqual(mails.length, 1);
+    okay(t.post({ action: 'respond', name: 'Benjamin Peña', guests: ['Ana Peña', 'Ben Peña'],
+      responses: [{ name: 'x', attending: false }, { name: 'Benjamin Peña', attending: true }] }));
+    assert.strictEqual(mails[1].subject, '💌 Benjamin Peña updated their RSVP: 1 coming');
+    okay(t.post({ action: 'respond', name: 'Carl Reyes Jr.', guests: ['Carl Reyes Jr.'], responses: [{ name: 'Carl Reyes Jr.', attending: false }] }));
+    assert.strictEqual(mails[2].subject, "😢 Carl Reyes Jr. RSVP'd: 1 not coming");
+  },
+  'RSVPs still save when the email fails, and other addresses can be used': function () {
+    var reply = { action: 'respond', name: 'Carl Reyes Jr.', guests: ['Carl Reyes Jr.'], responses: [{ name: 'Carl Reyes Jr.', attending: true }] };
+    var t = start(null, { mailFails: true });
+    assert.deepStrictEqual(okay(t.post(reply)), { attending: 1 });
+    assert.strictEqual(t.cell(21, 11), 'YES');
+    t = start(null, { notifyEmails: 'both@example.com' });
+    okay(t.post(reply));
+    t.script.testEmail();
+    assert.deepStrictEqual(t.script.mails.map(function (m) { return m.to; }), ['both@example.com', 'both@example.com']);
+    t = start(null, { adminEmails: '' });
+    okay(t.post(reply));
+    assert.strictEqual(t.script.mails.length, 0);
+  },
+  'lookups and changes made by the couple send no email': function () {
+    var t = start();
+    okay(t.post({ action: 'lookup', name: 'Dina Cruz' }));
+    okay(t.admin('setRsvp', { guest: { row: 26, name: 'Dina Cruz' }, rsvp: 'NO' }));
+    assert.strictEqual(t.script.mails.length, 0);
+  },
   'with no one named like the invitation, the first person is the main guest': function () {
     var t = start([{ row: 19, name: 'Rom Dizon Jr.', inv: 'Rom Dizon' }, { row: 20, name: 'Jo Dizon', inv: 'Rom Dizon' }]);
     function who(name) { return okay(t.post({ action: 'lookup', name: name })).guests.map(function (g) { return g.editable; }).join(); }

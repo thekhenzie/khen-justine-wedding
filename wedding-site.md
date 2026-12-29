@@ -76,6 +76,7 @@ Paste the new code in and save. If it adds columns or tabs, run `setup` again. T
 ### Good to know
 - People with the same text in the "Invitation" column RSVP together. Blank means they have their own invitation.
 - Guests can find their invitation by its name or by any member's name. The main guest (the one the invitation is named after, or else the first person on it) replies for everyone; anyone else can only reply for themselves.
+- Each RSVP from the site emails everyone in `ADMIN_EMAILS`. To use other addresses, add a Script Property `NOTIFY_EMAILS` (separated by commas). Run `testEmail` in the script editor to check where they arrive. Changes made in the sheet or on the admin page send nothing.
 - It's fine to add columns or rows, but don't rename the column headings or the tab: the script finds them by name.
 - Seating: "Table Number" holds the table's name and "Seat" the seat number. The tables themselves are in the "Seating Layout" tab. Best changed from `seating.html`.
 - Names under "Not Yet Invited" in the "Seating Layout" tab show on the seating plan but aren't guests until added.

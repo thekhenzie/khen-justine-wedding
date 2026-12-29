@@ -6,12 +6,14 @@
  * for the site.
  * Setup steps are in wedding-site.md. Do not put emails or passwords in here:
  * the people allowed to use the admin page go in Script Properties, under
- * ADMIN_EMAILS, separated by commas.
+ * ADMIN_EMAILS, separated by commas. They also get an email for each RSVP,
+ * unless NOTIFY_EMAILS lists other addresses for that.
  */
 
 // Same public key as FIREBASE_CONFIG.apiKey in index.html and admin.html.
 var FIREBASE_API_KEY = 'AIzaSyBSwuwpeqabIRAYBvIk2awF5zRR9DH0Lug';
 
+var SITE = 'https://wedding.chinkhen.site/';
 var TAB_PREFIX = 'Guest List';
 var LAYOUT_TAB = 'Seating Layout';
 var MAX_PER_INVITATION = 20;
@@ -82,6 +84,15 @@ function setup() {
   if (!adminEmails_().length) {
     Logger.log('Still to do: add ADMIN_EMAILS in Project Settings > Script Properties.');
   }
+}
+
+// Run this once before deploying: Google asks for permission to send email, and
+// a test message shows where the RSVP emails will arrive.
+function testEmail() {
+  var to = notifyEmails_();
+  if (!to) throw new Error('Add ADMIN_EMAILS in Project Settings > Script Properties first.');
+  MailApp.sendEmail(to, '\ud83d\udc8c RSVP emails are working', 'You will get an email like this each time someone RSVPs on the wedding site.');
+  Logger.log('Test email sent to ' + to);
 }
 
 // The sheet's own total also counts rows with no name in them.
@@ -169,7 +180,7 @@ function lookup_(request) {
 }
 
 function respond_(request) {
-  return withLock_(function () {
+  var saved = withLock_(function () {
     var list = readList_();
     var found = findInvitation_(list.guests, request.name);
     var names = found.map(function (g) { return g.name; });
@@ -188,17 +199,58 @@ function respond_(request) {
       return { name: text_(r.name, 'Name'), attending: r.attending };
     });
 
-    var attending = 0;
+    var attending = 0, people = [], isNews = false, isUpdate = false;
     found.forEach(function (guest, i) {
       if (!answers[i]) return;
       if (answers[i].attending) attending++;
-      write_(list, guest.row, 'rsvp', answers[i].attending ? 'YES' : 'NO');
+      var rsvp = answers[i].attending ? 'YES' : 'NO';
       var unchanged = answers[i].name === guest.name.replace(/\s+/g, ' ');
-      write_(list, guest.row, 'rsvpName', unchanged ? '' : asText_(answers[i].name));
+      var rsvpName = unchanged ? '' : answers[i].name;
+      write_(list, guest.row, 'rsvp', rsvp);
+      write_(list, guest.row, 'rsvpName', rsvpName && asText_(rsvpName));
+
+      if (guest.rsvp !== rsvp || guest.rsvpName !== rsvpName) isNews = true;
+      if (guest.rsvp !== 'WAITING') isUpdate = true;
+      people.push({ name: answers[i].name, listed: rsvpName ? guest.name : '', rsvp: rsvp });
+      guest.rsvp = rsvp;
     });
     SpreadsheetApp.flush();
-    return { attending: attending };
+
+    var main = found.indexOf(mainGuest_(found));
+    return {
+      attending: attending,
+      news: isNews && { by: answers[main] ? answers[main].name : people[0].name, people: people, isUpdate: isUpdate, guests: list.guests }
+    };
   });
+  if (saved.news) emailRsvp_(saved.news);
+  return { attending: saved.attending };
+}
+
+// Tells the couple about an RSVP. It is already saved, so a failed email
+// (over the daily limit, say) must not reach the guest as an error.
+function emailRsvp_(news) {
+  try {
+    var to = notifyEmails_();
+    if (!to) return;
+    var count = function (guests, rsvp) { return guests.filter(function (g) { return g.rsvp === rsvp; }).length; };
+    var yes = count(news.people, 'YES'), no = count(news.people, 'NO');
+    var subject = (yes ? '\ud83d\udc8c ' : '\ud83d\ude22 ') + news.by + (news.isUpdate ? ' updated their RSVP: ' : ' RSVP\'d: ') +
+      [yes ? yes + ' coming' : '', no ? no + ' not coming' : ''].filter(Boolean).join(', ');
+    var lines = news.people.map(function (p) {
+      return (p.rsvp === 'YES' ? '\u2705 ' : '\u274c ') + p.name + (p.listed ? ' (on your list as ' + p.listed + ')' : '') +
+        (p.rsvp === 'YES' ? ' is coming' : ' is not coming');
+    });
+    MailApp.sendEmail(to, subject, lines.concat([
+      '',
+      'So far: ' + count(news.guests, 'YES') + ' coming, ' + count(news.guests, 'NO') + ' not coming, ' +
+        count(news.guests, 'WAITING') + ' still to reply.',
+      '',
+      'Guest list: ' + SITE + 'admin.html',
+      'Seating plan: ' + SITE + 'seating.html'
+    ]).join('\n'));
+  } catch (err) {
+    console.error('RSVP email failed: ' + err);
+  }
 }
 
 // An exact invitation name wins. Otherwise look for the person, and refuse to
@@ -263,6 +315,11 @@ function requireAdmin_(token) {
   if (!email || allowed.indexOf(email) === -1) {
     throw fail_('auth', 'This account is not allowed to manage the guest list.');
   }
+}
+
+function notifyEmails_() {
+  var saved = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAILS') || '';
+  return saved.trim() || adminEmails_().join(',');
 }
 
 function adminEmails_() {
