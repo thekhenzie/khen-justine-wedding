@@ -64,4 +64,4 @@ http.createServer(function (req, res) {
     .replace('</head>', function () { return STUB + '</head>'; })
     .replace(/PASTE_WEB_APP_URL_HERE|https:\/\/script\.google\.com\/[^"]*/, '/guest-list')
     .replace('</body>', function () { return drive ? '<script src="/tests/drive-' + drive + '.js"></script></body>' : '</body>'; }));
-}).listen(8123, '127.0.0.1', function () { console.log('http://localhost:8123/admin.html'); });
+}).listen(+process.env.PORT || 8123, '127.0.0.1', function () { console.log('http://localhost:8123/admin.html'); });
