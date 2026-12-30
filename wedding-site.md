@@ -37,12 +37,12 @@ Single self-contained file: **`index.html`** (HTML + CSS + JS inline, no build s
 - **Groom's parents:** Arnold Baniqued, Olme Baniqued
 - **Bride's parents:** Rolando Gonzales (passed away November 2026), Analiza Dilag
 - **Best Man:** Arvin Kyle Baniqued · **Maid of Honor:** Melanie Alarcon
-- **Groomsmen:** Mark Kevin Baniqued, Adrian Karl Baniqued, Ronald John Baniqued, Ryan Ernesto Cañares, Angelo Planta, Ivan Ayala, Dan Leighven Perez
-- **Bridesmaids:** Nerissa Alarcon, Chriza Bauyon, Jessa Banog, Kim Chelze Marra, Kris Madel Alejandria, Mariel Dela Cruz, Abigael Vizcarra
+- **Groomsmen:** Dan Leighven Perez, Ivan Ayala, Adrian Karl Baniqued, Ronald John Baniqued, Mark Kevin Baniqued, Angelo Planta, Ryan Ernesto Cañares
+- **Bridesmaids:** Nerissa Alarcon, Jessa Banog, Chriza Bauyon, Kim Chelze Marra, Kris Madel Alejandria, Mariel Dela Cruz, Abigael Vizcarra
 - **Flower Girls:** Queen Xyrelle Gacias, Ellara Jae Manuel, Margaux Glaine Jones
 - **Coin Bearer:** Zane Joey Ayala · **Ring Bearer:** Hayes Caleb Bajar
 - **Veil Sponsors:** Israel Agudo & Christine Joy Agudo · **Cord Sponsors:** Rey Martin & Michelle Daniel · **Candle Sponsors:** Mr. Arjohn Magallanes & Ms. Annie Torres
-- **Principal Sponsors (Ninong / Ninang):** Mr. Joseph & Mrs. Somelyn Romano, Mr. Christian & Mrs. Javerlyn Delos Reyes, Mr. Ruel Arangilan, Mrs. Marialie Degracia Mahinay, Engr. Renato & Mrs. Bernadeth Cañares, Mr. Rico & Mrs. Maria Easter Gonzales, Mr. Roger Baniqued, Mr Jay & Mrs. Rowena Ubalde, Mrs. Lalaine Manuel, Mrs. Michelle Santos, Mr. Jing Gonzales
+- **Principal Sponsors (Ninong / Ninang):** Mr. Ruel Arangilan & Mrs. Marialie Degracia Mahinay, Mr. Roger Baniqued & Mrs. Lalaine Manuel, Engr. Renato Cañares & Mrs. Bernadeth Cañares, Mr. Christian Delos Reyes & Mrs. Javerlyn Delos Reyes, Mr. Rico Gonzales & Mrs. Maria Easter Gonzales, Mr. Jing Gonzales & Mrs. Michelle Santos, Mr. Joseph Romano & Mrs. Somelyn Romano, Mr. Jay Ubalde & Mrs. Rowena Ubalde
 
 ## Still placeholder / open items
 - Hero background now uses a themed Unsplash placeholder (elegant garden archway) instead of a random `picsum.photos` image — see `#hero` background in `index.html`; swap for a real couple photo whenever ready
