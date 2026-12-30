@@ -38,7 +38,7 @@ Single self-contained file: **`index.html`** (HTML + CSS + JS inline, no build s
 - **Bride's parents:** Rolando Gonzales (passed away November 2026), Analiza Dilag
 - **Best Man:** Arvin Kyle Baniqued · **Maid of Honor:** Melanie Alarcon
 - **Groomsmen:** Mark Kevin Baniqued, Adrian Karl Baniqued, Ronald John Baniqued, Ryan Ernesto Cañares, Angelo Planta, Ivan Ayala, Dan Leighven Perez
-- **Bridesmaids:** Nerissa Alarcon, Chriza Bauyon, Jessa Banog, Kim Chelze Marra, Kris Madel Alejandria, Mariel Dela Cruz, Cherry Baitan
+- **Bridesmaids:** Nerissa Alarcon, Chriza Bauyon, Jessa Banog, Kim Chelze Marra, Kris Madel Alejandria, Mariel Dela Cruz, Abigael Vizcarra
 - **Flower Girls:** Queen Xyrelle Gacias, Ellara Jae Manuel, Margaux Glaine Jones
 - **Coin Bearer:** Zane Joey Ayala · **Ring Bearer:** Hayes Caleb Bajar
 - **Veil Sponsors:** Israel Agudo & Christine Joy Agudo · **Cord Sponsors:** Rey Martin & Michelle Daniel · **Candle Sponsors:** Mr. Arjohn Magallanes & Ms. Annie Torres
